@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রফেশনাল ওয়েব অ্যাপ - লগইন/সাইনআপ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- নেভিগেশন বার -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">ProWeb<span>.</span></a>
+            <ul class="nav-links">
+                <li><a href="#home">হোম</a></li>
+                <li><a href="#features">ফিচার</a></li>
+                <li><a href="#about">আমাদের সম্পর্কে</a></li>
+                <li><a href="#contact">যোগাযোগ</a></li>
+                <li><button class="btn-login" id="showLogin">লগইন</button></li>
+                <li><button class="btn-signup" id="showSignup">সাইন আপ</button></li>
+            </ul>
+            <button class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- হিরো সেকশন -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>আপনার প্রফেশনাল ওয়েব অভিজ্ঞতা শুরু হোক</h1>
+                <p>সুরক্ষিত, দ্রুত এবং ব্যবহারবান্ধব প্ল্যাটফর্ম যেখানে আপনি আপনার সবকিছু পরিচালনা করতে পারবেন</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" id="heroSignup">বিনামূল্যে শুরু করুন</button>
+                    <button class="btn-secondary">ভিডিও ট্যুর দেখুন</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ড্যাশবোর্ড">
+            </div>
+        </div>
+    </section>
+
+    <!-- লগইন মডাল -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>অ্যাকাউন্টে লগইন করুন</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="social-login">
+                    <button class="social-btn google">
+                        <i class="fab fa-google"></i> Google দিয়ে লগইন
+                    </button>
+                    <button class="social-btn facebook">
+                        <i class="fab fa-facebook-f"></i> Facebook দিয়ে লগইন
+                    </button>
+                </div>
+                
+                <div class="divider">
+                    <span>অথবা</span>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">ইমেইল অ্যাড্রেস</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="আপনার ইমেইল দিন" required>
+                        </div>
+                        <small class="error-message" id="emailError"></small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">পাসওয়ার্ড</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড দিন" required>
+                            <button type="button" class="show-password" id="showLoginPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small class="error-message" id="passwordError"></small>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="rememberMe">
+                            <span>আমাকে মনে রাখুন</span>
+                        </label>
+                        <a href="#" class="forgot-password">পাসওয়ার্ড ভুলে গেছেন?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">লগইন করুন</button>
+                </form>
+                
+                <div class="switch-form">
+                    <p>অ্যাকাউন্ট নেই? <a href="#" id="switchToSignup">সাইন আপ করুন</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- সাইনআপ মডাল -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="signupForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">প্রথম নাম</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="firstName" placeholder="প্রথম নাম" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">শেষ নাম</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="lastName" placeholder="শেষ নাম" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signupEmail">ইমেইল অ্যাড্রেস</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="signupEmail" placeholder="আপনার ইমেইল দিন" required>
+                        </div>
+                        <small class="error-message" id="signupEmailError"></small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signupPassword">পাসওয়ার্ড</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="signupPassword" placeholder="পাসওয়ার্ড তৈরি করুন" required>
+                            <button type="button" class="show-password" id="showSignupPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar" id="strengthBar"></div>
+                            <span id="strengthText">পাসওয়ার্ড শক্তি</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirmPassword" placeholder="পাসওয়ার্ড আবার দিন" required>
+                        </div>
+                        <small class="error-message" id="confirmPasswordError"></small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">ফোন নম্বর (ঐচ্ছিক)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="terms" required>
+                            <span>আমি <a href="#">সেবার শর্তাবলী</a> এবং <a href="#">গোপনীয়তা নীতি</a> মেনে চলতে সম্মত</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">অ্যাকাউন্ট তৈরি করুন</button>
+                </form>
+                
+                <div class="switch-form">
+                    <p>ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="#" id="switchToLogin">লগইন করুন</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ড্যাশবোর্ড (লগইনের পর দেখা যাবে) -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-header">
+            <div class="container">
+                <h1><i class="fas fa-tachometer-alt"></i> ড্যাশবোর্ড</h1>
+                <div class="user-info">
+                    <span id="dashboardUserName"></span>
+                    <button id="logoutBtn" class="btn-logout">লগআউট</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-content container">
+            <div class="sidebar">
+                <ul class="sidebar-menu">
+                    <li class="active"><a href="#"><i class="fas fa-home"></i> ড্যাশবোর্ড</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> প্রোফাইল</a></li>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> অ্যানালিটিক্স</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> সেটিংস</a></li>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> সহায়তা</a></li>
+                </ul>
+            </div>
+            
+            <div class="main-content">
+                <div class="welcome-message">
+                    <h2 id="welcomeMessage">স্বাগতম!</h2>
+                    <p>আপনার ড্যাশবোর্ড থেকে সবকিছু পরিচালনা করুন</p>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="card">
+                        <div class="card-icon blue">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h3>১০,২৩৪</h3>
+                        <p>পৃষ্ঠা দেখা</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>৫৬৭</h3>
+                        <p>ব্যবহারকারী</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon orange">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3>১,২৩৪</h3>
+                        <p>অর্ডার</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon red">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <h3>$১২,৫৬৭</h3>
+                        <p>আয়</p>
+                    </div>
+                </div>
+                
+                <div class="recent-activity">
+                    <h3>সাম্প্রতিক কার্যক্রম</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> আপনি লগইন করেছেন</li>
+                        <li><i class="fas fa-file-upload"></i> একটি নতুন ফাইল আপলোড করা হয়েছে</li>
+                        <li><i class="fas fa-user-plus"></i> ৫ জন নতুন ব্যবহারকারী যুক্ত হয়েছে</li>
+                        <li><i class="fas fa-chart-line"></i> রিপোর্ট তৈরি করা হয়েছে</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- নোটিফিকেশন -->
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <span id="notificationMessage"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

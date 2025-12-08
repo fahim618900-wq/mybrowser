@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>কুরআন শরীফ - সার্চ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* রঙের প্যালেট */
+        :root {
+            --white: #ffffff;
+            --light-yellow: #FFF9C4;
+            --light-golden: #FFECB3;
+            --light-green: #C8E6C9;
+            --red: #F44336;
+            --navy-blue: #0D47A1;
+            --light-navy: #1565C0;
+            --dark-navy: #0A2E5C;
+            --text-color: #333333;
+            --light-gray: #F5F5F5;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'SolaimanLipi', 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            line-height: 1.5;
+            overflow-x: hidden;
+            padding-bottom: 70px; /* নেভিগেশন বারের জন্য */
+        }
+        
+        /* হেডার স্টাইল */
+        .header {
+            background: linear-gradient(135deg, var(--light-navy) 0%, var(--navy-blue) 100%);
+            color: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-full {
+            height: 1in; /* 1 ইঞ্চি */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+        }
+        
+        .header-scrolled {
+            height: 1.2cm; /* 1.2 সেমি */
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 24px;
+            color: var(--light-yellow);
+        }
+        
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .site-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--white);
+        }
+        
+        /* মেনু বার */
+        .menu-bar {
+            display: none;
+            background-color: var(--dark-navy);
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0 10px;
+            height: 100%;
+        }
+        
+        .header-scrolled .menu-bar {
+            display: flex;
+            align-items: center;
+        }
+        
+        .menu-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .menu-item.active {
+            border-bottom-color: var(--light-yellow);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-icon {
+            font-size: 16px;
+        }
+        
+        /* মূল কনটেন্ট */
+        .main-content {
+            margin-top: 1in; /* হেডারের উচ্চতা */
+            padding: 15px;
+            min-height: calc(100vh - 1in - 70px);
+        }
+        
+        /* সার্চ সেকশন */
+        .search-section {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .section-title {
+            color: var(--dark-navy);
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--light-green);
+            padding-bottom: 8px;
+        }
+        
+        .section-icon {
+            color: var(--navy-blue);
+        }
+        
+        /* সার্চ ফর্ম */
+        .search-form {
+            margin-bottom: 20px;
+        }
+        
+        .search-input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 15px;
+            border: 2px solid var(--light-navy);
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            background-color: var(--white);
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--navy-blue);
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1);
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--navy-blue);
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .search-btn:hover {
+            background-color: var(--light-gray);
+        }
+        
+        /* সার্চ টাইপ সিলেক্টর */
+        .search-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .type-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: 2px solid var(--light-green);
+            background-color: var(--white);
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            color: var(--dark-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .type-btn.active {
+            background: linear-gradient(135deg, var(--light-navy) 0%, var(--navy-blue) 100%);
+            color: var(--white);
+            border-color: var(--navy-blue);
+        }
+        
+        .type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* ভাষা সিলেক্টর */
+        .language-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .lang-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--light-gray);
+            background-color: var(--white);
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background-color: var(--light-green);
+            color: var(--dark-navy);
+            border-color: var(--light-green);
+            font-weight: bold;
+        }
+        
+        /* পারা সিলেক্টর (২য় লেভেল) */
+        .para-selector {
+            display: none;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .para-selector.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .selector-title {
+            color: var(--dark-navy);
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .para-grid-selector {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        
+        .para-select-btn {
+            padding: 10px 5px;
+            border: 2px solid var(--light-navy);
+            background-color: var(--white);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            color: var(--navy-blue);
+            transition: all 0.3s;
+        }
+        
+        .para-select-btn.active {
+            background-color: var(--light-navy);
+            color: var(--white);
+        }
+        
+        .para-select-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* রেজাল্টস সেকশন */
+        .results-section {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-green);
+        }
+        
+        .results-count {
+            font-size: 14px;
+            color: var(--navy-blue);
+            font-weight: bold;
+        }
+        
+        .clear-results {
+            background: none;
+            border: none;
+            color: var(--red);
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* রেজাল্টস লিস্ট */
+        .results-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--light-navy);
+            transition: all 0.3s;
+        }
+        
+        .result-item:hover {
+            background-color: var(--light-green);
+            transform: translateX(5px);
+            cursor: pointer;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .result-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--dark-navy);
+        }
+        
+        .result-type {
+            background-color: var(--light-yellow);
+            color: var(--dark-navy);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: var(--navy-blue);
+            margin-bottom: 3px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .result-arabic {
+            text-align: right;
+            direction: rtl;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark-navy);
+            margin-bottom: 8px;
+            padding: 10px;
+            background-color: rgba(200, 230, 201, 0.3);
+            border-radius: 8px;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--light-navy) 0%, var(--navy-blue) 100%);
+            color: var(--white);
+        }
+        
+        .action-btn.secondary {
+            background-color: var(--light-green);
+            color: var(--dark-navy);
+        }
+        
+        /* নো রেজাল্টস */
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--navy-blue);
+        }
+        
+        .no-results-icon {
+            font-size: 40px;
+            color: var(--light-navy);
+            margin-bottom: 15px;
+        }
+        
+        /* রিসেন্ট সার্চেস */
+        .recent-searches {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .recent-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .recent-tag {
+            background-color: var(--light-gray);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .recent-tag:hover {
+            background-color: var(--light-green);
+            transform: translateY(-2px);
+        }
+        
+        /* নেভিগেশন বার (নিচে) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 12px;
+            gap: 5px;
+            padding: 5px;
+            min-width: 60px;
+        }
+        
+        .nav-item.active {
+            color: var(--navy-blue);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        .nav-text {
+            font-size: 11px;
+        }
+        
+        /* রেসপন্সিভ ডিজাইন */
+        @media (max-width: 360px) {
+            .header-full {
+                padding: 0 10px;
+            }
+            
+            .logo-text {
+                font-size: 16px;
+            }
+            
+            .site-name {
+                font-size: 18px;
+            }
+            
+            .para-grid-selector {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .type-btn {
+                min-width: 100px;
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                max-width: 500px;
+                margin: 0 auto;
+                border-left: 1px solid #ddd;
+                border-right: 1px solid #ddd;
+            }
+        }
+        
+        /* স্ক্রোলবার স্টাইল */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--light-navy);
+            border-radius: 10px;
+        }
+        
+        /* অ্যানিমেশন */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* লোডিং */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--navy-blue);
+        }
+        
+        .loading-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--light-navy);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- হেডার -->
+    <header class="header header-full" id="mainHeader">
+        <div class="header-full">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-book-quran"></i>
+                </div>
+                <div class="logo-text">সার্চ</div>
+            </div>
+            <div class="site-name">কুরআন শরীফ</div>
+        </div>
+        
+        <!-- মেনু বার -->
+        <div class="menu-bar">
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-home menu-icon"></i>
+                <span>হোম</span>
+            </a>
+            <a href="surah.html" class="menu-item">
+                <i class="fas fa-book menu-icon"></i>
+                <span>সূরা</span>
+            </a>
+            <a href="para.html" class="menu-item">
+                <i class="fas fa-bookmark menu-icon"></i>
+                <span>পারা</span>
+            </a>
+            <a href="masala.html" class="menu-item">
+                <i class="fas fa-question-circle menu-icon"></i>
+                <span>মাসআলা</span>
+            </a>
+            <a href="search.html" class="menu-item active">
+                <i class="fas fa-search menu-icon"></i>
+                <span>সার্চ</span>
+            </a>
+        </div>
+    </header>
+    
+    <!-- মূল কনটেন্ট -->
+    <main class="main-content">
+        <!-- সার্চ সেকশন -->
+        <section class="search-section fade-in">
+            <h2 class="section-title">
+                <i class="fas fa-search section-icon"></i>
+                কুরআন শরীফ সার্চ করুন
+            </h2>
+            
+            <!-- সার্চ ফর্ম -->
+            <div class="search-form">
+                <div class="search-input-group">
+                    <input type="text" 
+                           id="searchInput" 
+                           class="search-input" 
+                           placeholder="সূরা নাম, পারা নং বা পৃষ্ঠা নং লিখুন..."
+                           autocomplete="off">
+                    <button class="search-btn" id="searchButton">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <!-- সার্চ টাইপ সিলেক্টর -->
+                <div class="search-type-selector">
+                    <button class="type-btn active" data-type="all">
+                        <i class="fas fa-layer-group"></i>
+                        সবকিছু
+                    </button>
+                    <button class="type-btn" data-type="surah">
+                        <i class="fas fa-book"></i>
+                        সূরা
+                    </button>
+                    <button class="type-btn" data-type="para">
+                        <i class="fas fa-bookmark"></i>
+                        পারা
+                    </button>
+                </div>
+                
+                <!-- ভাষা সিলেক্টর -->
+                <div class="language-selector">
+                    <button class="lang-btn active" data-lang="bn">বাংলা</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                    <button class="lang-btn" data-lang="ar">عربي</button>
+                </div>
+                
+                <!-- পারা সিলেক্টর (২য় লেভেল - শুধু পারা টাইপের জন্য) -->
+                <div class="para-selector" id="paraSelector">
+                    <h3 class="selector-title">
+                        <i class="fas fa-filter"></i>
+                        পারা নির্বাচন করুন
+                    </h3>
+                    <div class="para-grid-selector" id="paraGridSelector">
+                        <!-- পারা বাটনগুলো জাভাস্ক্রিপ্ট দ্বারা জেনারেট হবে -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- রিসেন্ট সার্চেস -->
+        <section class="recent-searches fade-in" id="recentSearches">
+            <h2 class="section-title">
+                <i class="fas fa-history section-icon"></i>
+                সাম্প্রতিক সার্চ
+            </h2>
+            <div class="recent-list" id="recentList">
+                <!-- রিসেন্ট সার্চ ট্যাগগুলো জাভাস্ক্রিপ্ট দ্বারা জেনারেট হবে -->
+            </div>
+        </section>
+        
+        <!-- রেজাল্টস সেকশন -->
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2 class="section-title" style="border: none; padding: 0; margin: 0;">
+                    <i class="fas fa-list-check section-icon"></i>
+                    সার্চ ফলাফল
+                </h2>
+                <div class="results-count" id="resultsCount">০টি ফলাফল</div>
+                <button class="clear-results" id="clearResults">
+                    <i class="fas fa-times"></i>
+                    ক্লিয়ার
+                </button>
+            </div>
+            
+            <div class="results-list" id="resultsList">
+                <!-- সার্চ রেজাল্টগুলো জাভাস্ক্রিপ্ট দ্বারা জেনারেট হবে -->
+            </div>
+        </section>
+    </main>
+    
+    <!-- বটম নেভিগেশন -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fas fa-home nav-icon"></i>
+            <span class="nav-text">হোম</span>
+        </a>
+        <a href="surah.html" class="nav-item">
+            <i class="fas fa-book nav-icon"></i>
+            <span class="nav-text">সূরা</span>
+        </a>
+        <a href="para.html" class="nav-item">
+            <i class="fas fa-bookmark nav-icon"></i>
+            <span class="nav-text">পারা</span>
+        </a>
+        <a href="masala.html" class="nav-item">
+            <i class="fas fa-question-circle nav-icon"></i>
+            <span class="nav-text">মাসআলা</span>
+        </a>
+        <a href="search.html" class="nav-item active">
+            <i class="fas fa-search nav-icon"></i>
+            <span class="nav-text">সার্চ</span>
+        </a>
+    </nav>
+
+    <script>
+        // ডাটা (ডেমো - আপনি আসল ডাটা দিলে আপডেট করব)
+        const searchData = [
+            // সূরা ডাটা
+            { 
+                type: 'surah',
+                number: 1,
+                name_ar: 'الفاتحة',
+                name_bn: 'আল-ফাতিহা',
+                name_en: 'Al-Fatiha',
+                para: 1,
+                page_start: 1,
+                page_end: 1,
+                para_page_start: 1,
+                para_page_end: 1
+            },
+            { 
+                type: 'surah',
+                number: 2,
+                name_ar: 'البقرة',
+                name_bn: 'আল-বাকারা',
+                name_en: 'Al-Baqarah',
+                para: 1,
+                page_start: 2,
+                page_end: 49,
+                para_page_start: 2,
+                para_page_end: 20
+            },
+            { 
+                type: 'surah',
+                number: 3,
+                name_ar: 'آل عمران',
+                name_bn: 'আল-ইমরান',
+                name_en: 'Al-Imran',
+                para: 3,
+                page_start: 50,
+                page_end: 76,
+                para_page_start: 1,
+                para_page_end: 17
+            },
+            // আরো সূরা ডাটা যোগ করা হবে
+            
+            // পারা ডাটা
+            { 
+                type: 'para',
+                number: 1,
+                name_bn: 'পারা ১',
+                name_en: 'Para 1',
+                page_start: 1,
+                page_end: 20,
+                surah_count: 2,
+                surahs: [1, 2]
+            },
+            { 
+                type: 'para',
+                number: 2,
+                name_bn: 'পারা ২',
+                name_en: 'Para 2',
+                page_start: 21,
+                page_end: 39,
+                surah_count: 1,
+                surahs: [2]
+            },
+            // আরো পারা ডাটা যোগ করা হবে
+        ];
+
+        // ডিফল্ট সেটিংস
+        let currentSearchType = 'all'; // all, surah, para
+        let currentLanguage = 'bn'; // bn, en, ar
+        let selectedPara = null;
+        let recentSearches = JSON.parse(localStorage.getItem('quranRecentSearches')) || [];
+        
+        // DOM এলিমেন্টস
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const typeButtons = document.querySelectorAll('.type-btn');
+        const langButtons = document.querySelectorAll('.lang-btn');
+        const paraSelector = document.getElementById('paraSelector');
+        const paraGridSelector = document.getElementById('paraGridSelector');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsCount = document.getElementById('resultsCount');
+        const resultsList = document.getElementById('resultsList');
+        const clearResults = document.getElementById('clearResults');
+        const recentList = document.getElementById('recentList');
+        const recentSearchesSection = document.getElementById('recentSearches');
+
+        // সার্চ ফাংশন
+        function performSearch(query = null) {
+            const searchQuery = query || searchInput.value.trim();
+            
+            if (!searchQuery) {
+                alert('অনুগ্রহ করে সার্চ কীওয়ার্ড লিখুন');
+                return;
+            }
+            
+            // রিসেন্ট সার্চেসে যোগ করা
+            addToRecentSearches(searchQuery);
+            
+            // সার্চ টাইপ অনুযায়ী ফিল্টার
+            let filteredResults = searchData.filter(item => {
+                // সার্চ টাইপ ফিল্টার
+                if (currentSearchType !== 'all' && item.type !== currentSearchType) {
+                    return false;
+                }
+                
+                // পারা ফিল্টার (শুধু পারা টাইপের জন্য)
+                if (currentSearchType === 'para' && selectedPara && item.type === 'surah') {
+                    return item.para === selectedPara;
+                }
+                
+                // সার্চ কীওয়ার্ড ফিল্টার
+                const queryLower = searchQuery.toLowerCase();
+                
+                if (currentLanguage === 'bn') {
+                    return item.name_bn.toLowerCase().includes(queryLower) ||
+                           item.number.toString().includes(queryQuery);
+                } else if (currentLanguage === 'en') {
+                    return item.name_en.toLowerCase().includes(queryLower) ||
+                           item.number.toString().includes(searchQuery);
+                } else if (currentLanguage === 'ar') {
+                    return item.name_ar.includes(searchQuery) ||
+                           item.number.toString().includes(searchQuery);
+                }
+                
+                return false;
+            });
+            
+            // রেজাল্টস ডিসপ্লে
+            displayResults(filteredResults, searchQuery);
+        }
+
+        // রেজাল্টস ডিসপ্লে
+        function displayResults(results, query) {
+            // রেজাল্টস সেকশন শো করা
+            resultsSection.classList.add('active');
+            
+            // রেজাল্টস কাউন্ট
+            resultsCount.textContent = `${results.length}টি ফলাফল`;
+            
+            // রেজাল্টস লিস্ট ক্লিয়ার
+            resultsList.innerHTML = '';
+            
+            if (results.length === 0) {
+                // নো রেজাল্টস মেসেজ
+                const noResults = document.createElement('div');
+                noResults.className = 'no-results';
+                noResults.innerHTML = `
+                    <div class="no-results-icon">
+                        <i class="far fa-file"></i>
+                    </div>
+                    <h3>কোনো ফলাফল পাওয়া যায়নি</h3>
+                    <p>"${query}" এর জন্য কোনো ফলাফল পাওয়া যায়নি</p>
+                    <p>অন্য কীওয়ার্ড দিয়ে চেষ্টা করুন</p>
+                `;
+                resultsList.appendChild(noResults);
+                return;
+            }
+            
+            // রেজাল্টস আইটেম তৈরি
+            results.forEach(item => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item fade-in';
+                
+                let detailsHtml = '';
+                let actionPage = item.page_start;
+                
+                if (item.type === 'surah') {
+                    detailsHtml = `
+                        <div class="result-arabic">${item.name_ar}</div>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span class="detail-label">সূরা নং:</span>
+                                <span class="detail-value">${item.number}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">পারা নং:</span>
+                                <span class="detail-value">${item.para}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">PDF পৃষ্ঠা:</span>
+                                <span class="detail-value">${item.page_start} - ${item.page_end}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">পারা পৃষ্ঠা:</span>
+                                <span class="detail-value">${item.para_page_start} - ${item.para_page_end}</span>
+                            </div>
+                        </div>
+                    `;
+                    actionPage = item.page_start;
+                } else if (item.type === 'para') {
+                    detailsHtml = `
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span class="detail-label">পারা নং:</span>
+                                <span class="detail-value">${item.number}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">PDF পৃষ্ঠা:</span>
+                                <span class="detail-value">${item.page_start} - ${item.page_end}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">সূরা সংখ্যা:</span>
+                                <span class="detail-value">${item.surah_count}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">মোট পৃষ্ঠা:</span>
+                                <span class="detail-value">${item.page_end - item.page_start + 1}</span>
+                            </div>
+                        </div>
+                    `;
+                    actionPage = item.page_start;
+                }
+                
+                const nameDisplay = currentLanguage === 'bn' ? item.name_bn : 
+                                  currentLanguage === 'en' ? item.name_en : item.name_ar;
+                
+                resultItem.innerHTML = `
+                    <div class="result-header">
+                        <div class="result-title">${nameDisplay}</div>
+                        <div class="result-type">${item.type === 'surah' ? 'সূরা' : 'পারা'}</div>
+                    </div>
+                    ${detailsHtml}
+                    <div class="result-actions">
+                        <button class="action-btn primary open-pdf-btn" data-page="${actionPage}">
+                            <i class="fas fa-book-open"></i>
+                            পড়ুন
+                        </button>
+                        <button class="action-btn secondary view-details-btn" data-item='${JSON.stringify(item)}'>
+                            <i class="fas fa-info-circle"></i>
+                            বিস্তারিত
+                        </button>
+                    </div>
+                `;
+                
+                resultsList.appendChild(resultItem);
+            });
+            
+            // অ্যাকশন বাটন ইভেন্ট লিসেনার
+            document.querySelectorAll('.open-pdf-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    openPDFPage(parseInt(page));
+                });
+            });
+            
+            document.querySelectorAll('.view-details-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const item = JSON.parse(this.getAttribute('data-item'));
+                    showItemDetails(item);
+                });
+            });
+            
+            // স্ক্রোল টু রেজাল্টস
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // PDF পেজ ওপেন
+        function openPDFPage(page) {
+            localStorage.setItem('gotoPage', page);
+            window.location.href = 'pdf.html';
+        }
+
+        // আইটেম ডিটেইলস শো
+        function showItemDetails(item) {
+            let message = '';
+            
+            if (item.type === 'surah') {
+                message = `
+                    সূরা: ${item.name_bn} (${item.name_ar})
+                    সূরা নং: ${item.number}
+                    পারা নং: ${item.para}
+                    PDF পৃষ্ঠা: ${item.page_start} - ${item.page_end}
+                    পারার পৃষ্ঠা: ${item.para_page_start} - ${item.para_page_end}
+                `;
+            } else {
+                message = `
+                    পারা: ${item.name_bn}
+                    পারা নং: ${item.number}
+                    PDF পৃষ্ঠা: ${item.page_start} - ${item.page_end}
+                    সূরা সংখ্যা: ${item.surah_count}
+                `;
+            }
+            
+            alert(message);
+        }
+
+        // রিসেন্ট সার্চেস ম্যানেজমেন্ট
+        function addToRecentSearches(query) {
+            // ডুপ্লিকেট রিমুভ
+            recentSearches = recentSearches.filter(item => item !== query);
+            
+            // নতুন সার্চ যোগ
+            recentSearches.unshift(query);
+            
+            // সর্বোচ্চ ১০টি রাখা
+            if (recentSearches.length > 10) {
+                recentSearches = recentSearches.slice(0, 10);
+            }
+            
+            // লোকাল স্টোরেজে সেভ
+            localStorage.setItem('quranRecentSearches', JSON.stringify(recentSearches));
+            
+            // রিসেন্ট লিস্ট আপডেট
+            updateRecentSearches();
+        }
+
+        function updateRecentSearches() {
+            recentList.innerHTML = '';
+            
+            if (recentSearches.length === 0) {
+                recentSearchesSection.style.display = 'none';
+                return;
+            }
+            
+            recentSearchesSection.style.display = 'block';
+            
+            recentSearches.forEach(query => {
+                const tag = document.createElement('div');
+                tag.className = 'recent-tag';
+                tag.innerHTML = `
+                    <i class="fas fa-history"></i>
+                    ${query}
+                `;
+                
+                tag.addEventListener('click', function() {
+                    searchInput.value = query;
+                    performSearch(query);
+                });
+                
+                recentList.appendChild(tag);
+            });
+        }
+
+        // পারা সিলেক্টর তৈরি
+        function createParaSelector() {
+            paraGridSelector.innerHTML = '';
+            
+            for (let i = 1; i <= 30; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'para-select-btn';
+                if (selectedPara === i) {
+                    btn.classList.add('active');
+                }
+                btn.textContent = i;
+                btn.dataset.para = i;
+                
+                btn.addEventListener('click', function() {
+                    // সিলেক্টেড পারা টগল
+                    if (selectedPara === i) {
+                        selectedPara = null;
+                        this.classList.remove('active');
+                    } else {
+                        selectedPara = i;
+                        document.querySelectorAll('.para-select-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                    
+                    // সার্চ রিফ্রেশ (যদি সার্চ করা থাকে)
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                });
+                
+                paraGridSelector.appendChild(btn);
+            }
+        }
+
+        // স্ক্রোল করলে হেডার পরিবর্তন
+        function handleScroll() {
+            const header = document.getElementById('mainHeader');
+            if (window.scrollY > 50) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        }
+
+        // ইভেন্ট লিসেনার
+        document.addEventListener('DOMContentLoaded', function() {
+            // পারা সিলেক্টর তৈরি
+            createParaSelector();
+            
+            // রিসেন্ট সার্চেস আপডেট
+            updateRecentSearches();
+            
+            // স্ক্রোল ইভেন্ট
+            window.addEventListener('scroll', handleScroll);
+            
+            // সার্চ বাটন
+            searchButton.addEventListener('click', function() {
+                performSearch();
+            });
+            
+            // এন্টার প্রেস
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // টাইপ বাটন
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.dataset.type;
+                    
+                    // সক্রিয় ট্যাব সেট
+                    typeButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // সার্চ টাইপ আপডেট
+                    currentSearchType = type;
+                    
+                    // পারা সিলেক্টর শো/হাইড
+                    if (type === 'para') {
+                        paraSelector.classList.add('active');
+                    } else {
+                        paraSelector.classList.remove('active');
+                        selectedPara = null;
+                        document.querySelectorAll('.para-select-btn').forEach(b => b.classList.remove('active'));
+                    }
+                    
+                    // সার্চ রিফ্রেশ (যদি সার্চ করা থাকে)
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                });
+            });
+            
+            // ভাষা বাটন
+            langButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lang = this.dataset.lang;
+                    
+                    // সক্রিয় ভাষা সেট
+                    langButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // ভাষা আপডেট
+                    currentLanguage = lang;
+                    
+                    // প্লেসহোল্ডার চেঞ্জ
+                    if (lang === 'bn') {
+                        searchInput.placeholder = 'সূরা নাম, পারা নং বা পৃষ্ঠা নং লিখুন...';
+                    } else if (lang === 'en') {
+                        searchInput.placeholder = 'Search by Surah name, Para number or Page number...';
+                    } else {
+                        searchInput.placeholder = 'ابحث باسم السورة أو رقم الجزء أو رقم الصفحة...';
+                    }
+                    
+                    // সার্চ রিফ্রেশ (যদি সার্চ করা থাকে)
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                });
+            });
+            
+            // ক্লিয়ার রেজাল্টস
+            clearResults.addEventListener('click', function() {
+                resultsSection.classList.remove('active');
+                searchInput.value = '';
+                searchInput.focus();
+            });
+            
+            // অ্যাকটিভ মেনু সেট
+            const currentPageFile = window.location.pathname.split('/').pop();
+            const menuItems = document.querySelectorAll('.menu-item, .nav-item');
+            
+            menuItems.forEach(item => {
+                if (item.getAttribute('href') === 'search.html') {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // সার্চ ইনপুট ফোকাস
+            searchInput.focus();
+            
+            // যদি URL থেকে সার্চ কীওয়ার্ড থাকে
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('q');
+            if (searchQuery) {
+                searchInput.value = decodeURIComponent(searchQuery);
+                performSearch(decodeURIComponent(searchQuery));
+            }
+        });
+    </script>
+</body>
+</html>

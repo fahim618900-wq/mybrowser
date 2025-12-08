@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>কুরআন শরীফ - PDF ভিউয়ার</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* রঙের প্যালেট */
+        :root {
+            --white: #ffffff;
+            --light-yellow: #FFF9C4;
+            --light-golden: #FFECB3;
+            --light-green: #C8E6C9;
+            --red: #F44336;
+            --navy-blue: #0D47A1;
+            --light-navy: #1565C0;
+            --dark-navy: #0A2E5C;
+            --text-color: #333333;
+            --light-gray: #F5F5F5;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --page-bg: #F8F8F8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'SolaimanLipi', 'Noto Sans Bengali', Arial, sans-serif;
+            background-color: var(--dark-navy);
+            color: var(--text-color);
+            line-height: 1.5;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+        
+        /* হেডার স্টাইল */
+        .header {
+            background: linear-gradient(135deg, var(--light-navy) 0%, var(--navy-blue) 100%);
+            color: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-full {
+            height: 1in; /* 1 ইঞ্চি */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+        }
+        
+        .header-scrolled {
+            height: 1.2cm; /* 1.2 সেমি */
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 24px;
+            color: var(--light-yellow);
+        }
+        
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .site-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--white);
+        }
+        
+        /* মেনু বার */
+        .menu-bar {
+            display: none;
+            background-color: var(--dark-navy);
+            overflow-x: auto;
+            white-space: nowrap;
+            padding: 0 10px;
+            height: 100%;
+        }
+        
+        .header-scrolled .menu-bar {
+            display: flex;
+            align-items: center;
+        }
+        
+        .menu-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            color: var(--white);
+            text-decoration: none;
+            font-size: 14px;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .menu-item.active {
+            border-bottom-color: var(--light-yellow);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-icon {
+            font-size: 16px;
+        }
+        
+        /* PDF কন্ট্রোল বার */
+        .pdf-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .page-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--light-navy);
+            color: var(--white);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .nav-btn:hover {
+            background-color: var(--navy-blue);
+            transform: scale(1.05);
+        }
+        
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .page-info {
+            background-color: var(--light-gray);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--dark-navy);
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .zoom-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: var(--light-green);
+            color: var(--dark-navy);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .zoom-btn:hover {
+            background-color: var(--light-yellow);
+        }
+        
+        /* PDF ভিউয়ার কন্টেইনার */
+        .pdf-container {
+            margin-top: 1in;
+            margin-bottom: 70px; /* কন্ট্রোল বারের জন্য */
+            height: calc(100vh - 1in - 70px);
+            overflow: hidden;
+            position: relative;
+            background-color: var(--page-bg);
+        }
+        
+        .pdf-viewer {
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* PDF পেজ স্টাইল */
+        .pdf-page {
+            margin: 20px auto;
+            background-color: var(--white);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--white);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+        
+        /* লোডিং স্টাইল */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--navy-blue);
+        }
+        
+        .loading-icon {
+            font-size: 40px;
+            color: var(--light-navy);
+            margin-bottom: 20px;
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--dark-navy);
+        }
+        
+        /* পেজ ইনডিকেটর */
+        .page-indicator {
+            position: fixed;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: var(--white);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 999;
+            display: none;
+        }
+        
+        /* টাচ গাইড */
+        .touch-guide {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1100;
+            display: none;
+        }
+        
+        .touch-icons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px 0;
+            font-size: 30px;
+        }
+        
+        /* বুকমার্ক স্টাইল */
+        .bookmark-btn {
+            position: fixed;
+            top: 120px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background-color: var(--red);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 3px 10px rgba(244, 67, 54, 0.3);
+        }
+        
+        /* রেসপন্সিভ ডিজাইন */
+        @media (max-width: 360px) {
+            .header-full {
+                padding: 0 10px;
+            }
+            
+            .logo-text {
+                font-size: 16px;
+            }
+            
+            .site-name {
+                font-size: 18px;
+            }
+            
+            .pdf-controls {
+                padding: 8px 10px;
+            }
+            
+            .nav-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .page-info {
+                min-width: 100px;
+                font-size: 14px;
+                padding: 6px 12px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                max-width: 500px;
+                margin: 0 auto;
+                border-left: 1px solid #ddd;
+                border-right: 1px solid #ddd;
+            }
+        }
+        
+        /* স্ক্রোলবার স্টাইল */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--light-navy);
+            border-radius: 10px;
+        }
+        
+        /* সোয়াইপ হিন্ট অ্যানিমেশন */
+        .swipe-hint {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            pointer-events: none;
+            opacity: 0.5;
+            z-index: 1;
+        }
+        
+        .swipe-left, .swipe-right {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--white);
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* পেজ ট্রানজিশন */
+        .page-transition {
+            transition: transform 0.3s ease;
+        }
+        
+        /* গো-টু পেজ মডাল */
+        .goto-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1200;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+        
+        .modal-title {
+            color: var(--dark-navy);
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .page-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--light-green);
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        .modal-btn.primary {
+            background-color: var(--light-navy);
+            color: var(--white);
+        }
+        
+        .modal-btn.secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- হেডার -->
+    <header class="header header-full" id="mainHeader">
+        <div class="header-full">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-book-quran"></i>
+                </div>
+                <div class="logo-text">কুরআন PDF</div>
+            </div>
+            <div class="site-name">পৃষ্ঠা: ১</div>
+        </div>
+        
+        <!-- মেনু বার -->
+        <div class="menu-bar">
+            <a href="index.html" class="menu-item">
+                <i class="fas fa-home menu-icon"></i>
+                <span>হোম</span>
+            </a>
+            <a href="surah.html" class="menu-item">
+                <i class="fas fa-book menu-icon"></i>
+                <span>সূরা</span>
+            </a>
+            <a href="para.html" class="menu-item">
+                <i class="fas fa-bookmark menu-icon"></i>
+                <span>পারা</span>
+            </a>
+            <a href="masala.html" class="menu-item">
+                <i class="fas fa-question-circle menu-icon"></i>
+                <span>মাসআলা</span>
+            </a>
+            <a href="search.html" class="menu-item">
+                <i class="fas fa-search menu-icon"></i>
+                <span>সার্চ</span>
+            </a>
+        </div>
+    </header>
+    
+    <!-- বুকমার্ক বাটন -->
+    <div class="bookmark-btn" id="bookmarkBtn">
+        <i class="far fa-bookmark"></i>
+    </div>
+    
+    <!-- PDF কন্টেইনার -->
+    <div class="pdf-container">
+        <!-- সোয়াইপ হিন্ট -->
+        <div class="swipe-hint" id="swipeHint">
+            <div class="swipe-left">
+                <i class="fas fa-arrow-left"></i>
+                পূর্বের পৃষ্ঠা
+            </div>
+            <div class="swipe-right">
+                পরের পৃষ্ঠা
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </div>
+        
+        <!-- PDF ভিউয়ার -->
+        <div class="pdf-viewer" id="pdfViewer">
+            <!-- পেজগুলো এখানে জেনারেট হবে -->
+            <div class="loading-container" id="loadingContainer">
+                <i class="fas fa-spinner loading-icon"></i>
+                <div class="loading-text">কুরআন শরীফ লোড হচ্ছে...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- পেজ ইনডিকেটর -->
+    <div class="page-indicator" id="pageIndicator">
+        পৃষ্ঠা: <span id="currentPageNum">1</span>
+    </div>
+    
+    <!-- টাচ গাইড -->
+    <div class="touch-guide" id="touchGuide">
+        <h3>সোয়াইপ করুন</h3>
+        <div class="touch-icons">
+            <i class="fas fa-arrow-left"></i>
+            <i class="fas fa-arrow-right"></i>
+        </div>
+        <p>ডানে-বামে স্লাইড করে পৃষ্ঠা পরিবর্তন করুন</p>
+        <button class="modal-btn primary" id="closeGuide">বুঝেছি</button>
+    </div>
+    
+    <!-- গো-টু পেজ মডাল -->
+    <div class="goto-modal" id="gotoModal">
+        <div class="modal-content">
+            <h3 class="modal-title">পৃষ্ঠা নং দিন</h3>
+            <input type="number" id="gotoPageInput" class="page-input" min="1" max="604" placeholder="পৃষ্ঠা নং (১-৬০৪)">
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" id="cancelGoto">বাতিল</button>
+                <button class="modal-btn primary" id="confirmGoto">যান</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PDF কন্ট্রোল বার -->
+    <div class="pdf-controls">
+        <div class="page-controls">
+            <button class="nav-btn" id="firstPageBtn">
+                <i class="fas fa-fast-backward"></i>
+            </button>
+            <button class="nav-btn" id="prevPageBtn">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <div class="page-info" id="pageInfo">
+                পৃষ্ঠা: <span id="pageNumber">1</span> / 604
+            </div>
+            
+            <button class="nav-btn" id="nextPageBtn">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+            <button class="nav-btn" id="lastPageBtn">
+                <i class="fas fa-fast-forward"></i>
+            </button>
+        </div>
+        
+        <div class="zoom-controls">
+            <button class="zoom-btn" id="zoomOutBtn">
+                <i class="fas fa-search-minus"></i>
+            </button>
+            <button class="nav-btn" id="gotoBtn">
+                <i class="fas fa-arrow-right-to-bracket"></i>
+            </button>
+            <button class="zoom-btn" id="zoomInBtn">
+                <i class="fas fa-search-plus"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ডাটা ভেরিয়েবলস
+        let currentPage = 1;
+        const totalPages = 604; // কুরআনের মোট পৃষ্ঠা
+        let pageScale = 1.0;
+        let isScrolling = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isSwiping = false;
+        const SWIPE_THRESHOLD = 50;
+        
+        // DOM এলিমেন্টস
+        const pdfViewer = document.getElementById('pdfViewer');
+        const loadingContainer = document.getElementById('loadingContainer');
+        const pageNumber = document.getElementById('pageNumber');
+        const siteName = document.querySelector('.site-name');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const currentPageNum = document.getElementById('currentPageNum');
+        const pageInfo = document.getElementById('pageInfo');
+        const touchGuide = document.getElementById('touchGuide');
+        const gotoModal = document.getElementById('gotoModal');
+        const gotoPageInput = document.getElementById('gotoPageInput');
+        
+        // সোয়াইপ হিন্ট (প্রথমবারের জন্য)
+        const swipeHint = document.getElementById('swipeHint');
+        let hasSeenSwipeHint = localStorage.getItem('hasSeenSwipeHint') === 'true';
+        
+        // পেজ লোড ফাংশন
+        function loadPDFPage(pageNum) {
+            currentPage = Math.max(1, Math.min(pageNum, totalPages));
+            
+            // UI আপডেট
+            pageNumber.textContent = currentPage;
+            currentPageNum.textContent = currentPage;
+            siteName.textContent = `পৃষ্ঠা: ${currentPage}`;
+            
+            // পেজ ইনডিকেটর শো করানো
+            showPageIndicator();
+            
+            // পৃষ্ঠা কন্টেন্ট তৈরি
+            createPageContent();
+            
+            // স্ক্রোল টু পেজ
+            scrollToPage();
+        }
+        
+        // পেজ কন্টেন্ট তৈরি
+        function createPageContent() {
+            // লোডিং লুকানো
+            loadingContainer.style.display = 'none';
+            
+            // আগের পেজ মুছে ফেলা
+            pdfViewer.innerHTML = '';
+            
+            // বর্তমান পেজ তৈরি
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'pdf-page page-transition';
+            pageDiv.id = `page-${currentPage}`;
+            pageDiv.style.transform = `scale(${pageScale})`;
+            
+            // পেজ কন্টেন্ট
+            const pageContent = document.createElement('div');
+            pageContent.className = 'page-content';
+            
+            // পেজ হেডার (পরীক্ষার জন্য)
+            const pageHeader = document.createElement('h2');
+            pageHeader.style.color = 'var(--navy-blue)';
+            pageHeader.style.marginBottom = '20px';
+            pageHeader.style.textAlign = 'center';
+            pageHeader.innerHTML = `পৃষ্ঠা নং: ${currentPage}`;
+            
+            // পেজ কন্টেন্ট টেক্সট (পরীক্ষার জন্য)
+            const pageText = document.createElement('div');
+            pageText.style.fontSize = '18px';
+            pageText.style.textAlign = 'justify';
+            pageText.style.padding = '20px';
+            pageText.style.lineHeight = '2';
+            pageText.innerHTML = `
+                <p style="text-align: center; color: var(--dark-navy); font-weight: bold; margin-bottom: 15px;">
+                    এই পৃষ্ঠায় কুরআনের আসল কন্টেন্ট থাকবে
+                </p>
+                <p style="text-align: right; direction: rtl; font-size: 22px; margin-bottom: 15px;">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </p>
+                <p>
+                    এই পৃষ্ঠায় কুরআন শরীফের মূল আরবী পাঠ ও বাংলা অনুবাদ থাকবে।
+                    PDF ভিউয়ার সম্পূর্ণ হলে এখানে আসল PDF কন্টেন্ট দেখাবে।
+                </p>
+                <p style="margin-top: 15px; font-style: italic; color: var(--light-navy);">
+                    পৃষ্ঠা নং: ${currentPage} | মোট পৃষ্ঠা: 604
+                </p>
+            `;
+            
+            // পেজ নম্বর
+            const pageNumDiv = document.createElement('div');
+            pageNumDiv.className = 'page-number';
+            pageNumDiv.textContent = `পৃষ্ঠা: ${currentPage}`;
+            
+            // অ্যাসেম্বল করা
+            pageContent.appendChild(pageHeader);
+            pageContent.appendChild(pageText);
+            pageDiv.appendChild(pageContent);
+            pageDiv.appendChild(pageNumDiv);
+            pdfViewer.appendChild(pageDiv);
+            
+            // পেজের উচ্চতা সেট করা
+            const viewportHeight = window.innerHeight - 100;
+            pageDiv.style.height = `${viewportHeight}px`;
+            pageDiv.style.width = `${viewportHeight * 0.7}px`;
+        }
+        
+        // স্ক্রোল টু পেজ
+        function scrollToPage() {
+            const pageElement = document.getElementById(`page-${currentPage}`);
+            if (pageElement) {
+                pageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        
+        // পেজ ইনডিকেটর শো করা
+        function showPageIndicator() {
+            pageIndicator.style.display = 'block';
+            currentPageNum.textContent = currentPage;
+            
+            // 2 সেকেন্ড পর লুকানো
+            clearTimeout(window.pageIndicatorTimeout);
+            window.pageIndicatorTimeout = setTimeout(() => {
+                pageIndicator.style.display = 'none';
+            }, 2000);
+        }
+        
+        // টাচ ইভেন্ট হ্যান্ডলার
+        function handleTouchStart(e) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            isSwiping = true;
+        }
+        
+        function handleTouchMove(e) {
+            if (!isSwiping) return;
+            
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            
+            const deltaX = touchStartX - touchX;
+            const deltaY = touchStartY - touchY;
+            
+            // উল্লম্ব সোয়াইপ ব্লক করা (PDF স্ক্রোলের জন্য)
+            if (Math.abs(deltaY) > Math.abs(deltaX)) {
+                return;
+            }
+            
+            e.preventDefault(); // হরিজন্টাল স্ক্রোল ব্লক
+        }
+        
+        function handleTouchEnd(e) {
+            if (!isSwiping) return;
+            
+            const touchEndX = e.changedTouches[0].clientX;
+            const deltaX = touchStartX - touchEndX;
+            
+            // সোয়াইপ ডিটেক্ট
+            if (Math.abs(deltaX) > SWIPE_THRESHOLD) {
+                if (deltaX > 0) {
+                    // ডান থেকে বামে সোয়াইপ - পরের পৃষ্ঠা
+                    nextPage();
+                } else {
+                    // বাম থেকে ডানে সোয়াইপ - পূর্বের পৃষ্ঠা
+                    prevPage();
+                }
+                
+                // সোয়াইপ হিন্ট লুকানো
+                if (!hasSeenSwipeHint) {
+                    localStorage.setItem('hasSeenSwipeHint', 'true');
+                    hasSeenSwipeHint = true;
+                }
+                swipeHint.style.display = 'none';
+            }
+            
+            isSwiping = false;
+        }
+        
+        // পেজ নেভিগেশন ফাংশন
+        function prevPage() {
+            if (currentPage > 1) {
+                loadPDFPage(currentPage - 1);
+            }
+        }
+        
+        function nextPage() {
+            if (currentPage < totalPages) {
+                loadPDFPage(currentPage + 1);
+            }
+        }
+        
+        function firstPage() {
+            loadPDFPage(1);
+        }
+        
+        function lastPage() {
+            loadPDFPage(totalPages);
+        }
+        
+        function gotoPage() {
+            const pageInput = document.getElementById('gotoPageInput');
+            const pageNum = parseInt(pageInput.value);
+            
+            if (pageNum && pageNum >= 1 && pageNum <= totalPages) {
+                loadPDFPage(pageNum);
+                gotoModal.style.display = 'none';
+                pageInput.value = '';
+            } else {
+                alert(`অনুগ্রহ করে ১ থেকে ${totalPages} এর মধ্যে একটি নম্বর দিন`);
+            }
+        }
+        
+        // জুম ফাংশন
+        function zoomIn() {
+            if (pageScale < 2.0) {
+                pageScale += 0.1;
+                updatePageScale();
+            }
+        }
+        
+        function zoomOut() {
+            if (pageScale > 0.5) {
+                pageScale -= 0.1;
+                updatePageScale();
+            }
+        }
+        
+        function updatePageScale() {
+            const pageElement = document.getElementById(`page-${currentPage}`);
+            if (pageElement) {
+                pageElement.style.transform = `scale(${pageScale})`;
+            }
+        }
+        
+        // স্ক্রোল হ্যান্ডলার
+        function handleScroll() {
+            if (isScrolling) return;
+            
+            isScrolling = true;
+            
+            // হেডার আপডেট
+            const header = document.getElementById('mainHeader');
+            if (window.scrollY > 50) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+            
+            // সোয়াইপ হিন্ট লুকানো
+            if (window.scrollY > 100 && !hasSeenSwipeHint) {
+                swipeHint.style.display = 'none';
+            }
+            
+            setTimeout(() => {
+                isScrolling = false;
+            }, 100);
+        }
+        
+        // ইভেন্ট লিসেনার
+        document.addEventListener('DOMContentLoaded', function() {
+            // পেজ লোড করা
+            loadPDFPage(1);
+            
+            // সোয়াইপ হিন্ট শো করা
+            if (!hasSeenSwipeHint) {
+                setTimeout(() => {
+                    swipeHint.style.display = 'flex';
+                }, 1000);
+            } else {
+                swipeHint.style.display = 'none';
+            }
+            
+            // টাচ ইভেন্ট
+            pdfViewer.addEventListener('touchstart', handleTouchStart, { passive: true });
+            pdfViewer.addEventListener('touchmove', handleTouchMove, { passive: false });
+            pdfViewer.addEventListener('touchend', handleTouchEnd, { passive: true });
+            
+            // স্ক্রোল ইভেন্ট
+            window.addEventListener('scroll', handleScroll);
+            
+            // নেভিগেশন বাটন
+            document.getElementById('prevPageBtn').addEventListener('click', prevPage);
+            document.getElementById('nextPageBtn').addEventListener('click', nextPage);
+            document.getElementById('firstPageBtn').addEventListener('click', firstPage);
+            document.getElementById('lastPageBtn').addEventListener('click', lastPage);
+            
+            // জুম বাটন
+            document.getElementById('zoomInBtn').addEventListener('click', zoomIn);
+            document.getElementById('zoomOutBtn').addEventListener('click', zoomOut);
+            
+            // গো-টু বাটন
+            document.getElementById('gotoBtn').addEventListener('click', function() {
+                gotoModal.style.display = 'flex';
+                gotoPageInput.value = currentPage;
+                gotoPageInput.focus();
+                gotoPageInput.select();
+            });
+            
+            // গো-টু মডাল
+            document.getElementById('cancelGoto').addEventListener('click', function() {
+                gotoModal.style.display = 'none';
+            });
+            
+            document.getElementById('confirmGoto').addEventListener('click', gotoPage);
+            
+            gotoPageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    gotoPage();
+                }
+            });
+            
+            // টাচ গাইড
+            document.getElementById('closeGuide').addEventListener('click', function() {
+                touchGuide.style.display = 'none';
+            });
+            
+            // পেজ ইনফো ক্লিক
+            pageInfo.addEventListener('click', function() {
+                gotoModal.style.display = 'flex';
+                gotoPageInput.value = currentPage;
+                gotoPageInput.focus();
+                gotoPageInput.select();
+            });
+            
+            // বুকমার্ক বাটন
+            document.getElementById('bookmarkBtn').addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    alert(`পৃষ্ঠা ${currentPage} বুকমার্ক করা হয়েছে`);
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    alert(`পৃষ্ঠা ${currentPage} বুকমার্ক সরানো হয়েছে`);
+                }
+            });
+            
+            // মোবাইল ব্যাক বাটন হ্যান্ডলার
+            document.addEventListener('backbutton', function(e) {
+                e.preventDefault();
+                if (gotoModal.style.display === 'flex') {
+                    gotoModal.style.display = 'none';
+                } else if (touchGuide.style.display === 'block') {
+                    touchGuide.style.display = 'none';
+                } else {
+                    // অন্য পেজে নেওয়া যাবে
+                    window.location.href = 'index.html';
+                }
+            }, false);
+            
+            // অ্যাকটিভ মেনু সেট
+            const currentPageFile = window.location.pathname.split('/').pop();
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                if (item.getAttribute('href') === 'pdf.html') {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

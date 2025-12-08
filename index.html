@@ -35,7 +35,8 @@
 
 <script>
 const downloadKey = 'download_done';
-const downloadUrl = 'Quran.pdf'; // লোকাল PDF (index.html এর সাথে একই ফোল্ডারে)
+// GitHub raw link ব্যবহার করা হয়েছে
+const downloadUrl = 'https://raw.githubusercontent.com/fahim618900-wq/mybrowser/main/Imdadia-Hafezi-Quran.pdf';
 
 const downloadBtn = document.getElementById('downloadBtn');
 const progressContainer = document.getElementById('progressContainer');
@@ -91,6 +92,9 @@ function loadPDF() {
       pdfDoc = pdf;
       pageInput.max = pdfDoc.numPages;
       renderPage(pageNum);
+  }).catch(err => {
+      alert("PDF load হয়নি। Check করুন URL বা CORS।");
+      console.error(err);
   });
 }
 

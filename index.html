@@ -30,13 +30,12 @@
 
 <canvas id="pdf-render" style="display:none;"></canvas>
 
-<!-- PDF.js লাইব্রেরি -->
+<!-- PDF.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.10.188/pdf.min.js"></script>
 
 <script>
 const downloadKey = 'download_done';
-// লোকাল PDF ফাইল (index.html এর সাথে একই ফোল্ডারে রাখো)
-const downloadUrl = 'Quran.pdf';
+const downloadUrl = 'Quran.pdf'; // লোকাল PDF (index.html এর সাথে একই ফোল্ডারে)
 
 const downloadBtn = document.getElementById('downloadBtn');
 const progressContainer = document.getElementById('progressContainer');
@@ -64,7 +63,7 @@ downloadBtn.addEventListener('click', function() {
   progressContainer.style.display = 'block';
 
   let progress = 0;
-  const duration = 15000; // 15 seconds
+  const duration = 15000;
   const intervalTime = 100;
   const increment = intervalTime / duration * 100;
 
@@ -76,7 +75,6 @@ downloadBtn.addEventListener('click', function() {
 
     if(progress >= 100){
       clearInterval(interval);
-      // Pop-up এর পরিবর্তে canvas এ PDF দেখানো হবে
       localStorage.setItem(downloadKey, 'true');
       downloadBtn.style.display = 'none';
       loadPDF();
@@ -84,7 +82,7 @@ downloadBtn.addEventListener('click', function() {
   }, intervalTime);
 });
 
-// PDF লোড এবং viewer
+// PDF load এবং viewer
 function loadPDF() {
   pdfControls.style.display = 'block';
   canvas.style.display = 'block';
@@ -137,7 +135,7 @@ pageInput.addEventListener('change', (e) => {
   }
 });
 
-// Window resize এ canvas update (responsive)
+// Window resize এ canvas update
 window.addEventListener('resize', () => {
   if(pdfDoc) renderPage(pageNum);
 });

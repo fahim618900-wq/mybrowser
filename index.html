@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -48,14 +47,12 @@
         }
         
         .container {
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
             max-width: 1400px;
             margin: 0 auto;
+            padding: 20px;
         }
         
-        .controls {
+        .viewer-options {
             background-color: white;
             border-radius: 12px;
             padding: 20px;
@@ -64,18 +61,11 @@
             display: flex;
             flex-wrap: wrap;
             gap: 15px;
-            align-items: center;
-            justify-content: space-between;
+            justify-content: center;
         }
         
-        .page-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .btn {
-            padding: 10px 20px;
+        .option-btn {
+            padding: 12px 25px;
             background-color: #1a5e1a;
             color: white;
             border: none;
@@ -86,57 +76,19 @@
             font-size: 1rem;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             transition: all 0.3s;
             box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
         }
         
-        .btn:hover {
+        .option-btn:hover {
             background-color: #0a3a0a;
             transform: translateY(-2px);
         }
         
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        .btn-outline {
-            background-color: white;
-            color: #1a5e1a;
-            border: 2px solid #1a5e1a;
-        }
-        
-        .btn-outline:hover {
-            background-color: #f0f8f0;
-        }
-        
-        .page-input {
-            width: 70px;
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            text-align: center;
-            font-family: 'Noto Sans Bengali', sans-serif;
-            font-size: 1rem;
-        }
-        
-        .page-info {
-            font-weight: 600;
-            color: #1a5e1a;
-            white-space: nowrap;
-        }
-        
-        .zoom-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .zoom-info {
-            font-weight: 600;
-            color: #1a5e1a;
-            min-width: 80px;
-            text-align: center;
+        .option-btn.active {
+            background-color: #0a3a0a;
+            border: 2px solid #d4af37;
         }
         
         .viewer-container {
@@ -145,56 +97,84 @@
             overflow: hidden;
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
-            min-height: 70vh;
-        }
-        
-        #pdf-viewer {
-            width: 100%;
-            min-height: 70vh;
-            overflow: auto;
-            background-color: #f5f5f5;
+            height: 75vh;
             position: relative;
         }
         
-        .page {
-            margin: 20px auto;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            background-color: white;
+        .viewer {
+            display: none;
+            width: 100%;
+            height: 100%;
         }
         
-        .loading {
+        .viewer.active {
+            display: block;
+        }
+        
+        .embedded-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .google-drive-viewer {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .direct-view {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 400px;
-            color: #1a5e1a;
-            font-size: 1.2rem;
-        }
-        
-        .loading i {
-            font-size: 3rem;
-            margin-bottom: 20px;
-            color: #2d8c2d;
-        }
-        
-        .error {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 400px;
-            color: #d32f2f;
+            height: 100%;
+            padding: 40px;
             text-align: center;
-            padding: 20px;
         }
         
-        .error i {
-            font-size: 3rem;
+        .direct-view i {
+            font-size: 4rem;
+            color: #2d8c2d;
             margin-bottom: 20px;
         }
         
-        .info-panel {
+        .direct-view h3 {
+            color: #1a5e1a;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .direct-view p {
+            margin-bottom: 25px;
+            max-width: 600px;
+            color: #555;
+        }
+        
+        .action-btn {
+            padding: 12px 30px;
+            background-color: #1a5e1a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Noto Sans Bengali', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+            margin: 5px;
+        }
+        
+        .action-btn:hover {
+            background-color: #0a3a0a;
+            transform: translateY(-2px);
+        }
+        
+        .info-section {
             background-color: white;
             border-radius: 12px;
             padding: 25px;
@@ -202,7 +182,7 @@
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
         }
         
-        .info-panel h2 {
+        .info-section h2 {
             color: #0a3a0a;
             margin-bottom: 15px;
             font-size: 1.5rem;
@@ -229,6 +209,48 @@
             font-size: 1.1rem;
         }
         
+        .download-section {
+            background-color: #f0f7f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .download-section h2 {
+            color: #0a3a0a;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #d0e6d0;
+            padding-bottom: 10px;
+        }
+        
+        .download-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .download-btn {
+            padding: 12px 25px;
+            background-color: #2d8c2d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            background-color: #1a5e1a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
         .footer {
             text-align: center;
             padding: 25px;
@@ -237,17 +259,6 @@
             background-color: #f9fdf9;
             border-radius: 12px;
             margin-top: 10px;
-        }
-        
-        @media (max-width: 992px) {
-            .controls {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
-            .page-controls, .zoom-controls {
-                justify-content: center;
-            }
         }
         
         @media (max-width: 768px) {
@@ -263,52 +274,96 @@
                 padding: 15px;
             }
             
-            .btn {
-                padding: 8px 15px;
+            .option-btn {
+                padding: 10px 20px;
                 font-size: 0.9rem;
             }
             
             .info-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .viewer-container {
+                height: 65vh;
+            }
         }
         
         @media (max-width: 576px) {
-            .page-controls {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            
-            .btn {
-                padding: 8px 12px;
-            }
-            
             .header h1 {
                 font-size: 1.5rem;
             }
+            
+            .option-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .viewer-options {
+                flex-direction: column;
+            }
+            
+            .download-options {
+                flex-direction: column;
+            }
+            
+            .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .viewer-container {
+                height: 60vh;
+            }
         }
         
-        /* Scrollbar styling */
-        #pdf-viewer::-webkit-scrollbar {
-            width: 10px;
+        /* ট্যাব স্টাইল */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
         }
         
-        #pdf-viewer::-webkit-scrollbar-track {
-            background: #f1f1f1;
+        .tab {
+            padding: 15px 30px;
+            background-color: #f5f5f5;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-family: 'Noto Sans Bengali', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-right: 5px;
         }
         
-        #pdf-viewer::-webkit-scrollbar-thumb {
-            background: #1a5e1a;
+        .tab:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: #1a5e1a;
+            border-bottom: 3px solid #1a5e1a;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 0 10px 10px 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .help-text {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
             border-radius: 5px;
-        }
-        
-        #pdf-viewer::-webkit-scrollbar-thumb:hover {
-            background: #0a3a0a;
-        }
-        
-        .canvas-container {
-            text-align: center;
-            margin: 0 auto;
+            margin-top: 20px;
         }
     </style>
 </head>
@@ -319,194 +374,564 @@
     </div>
     
     <div class="container">
-        <div class="controls">
-            <div class="page-controls">
-                <button class="btn" id="prev-page">
-                    <i class="fas fa-arrow-left"></i> আগের পৃষ্ঠা
-                </button>
-                <input type="number" id="page-num" class="page-input" min="1" value="1">
-                <span class="page-info" id="page-count">/ ১</span>
-                <button class="btn" id="next-page">
-                    পরের পৃষ্ঠা <i class="fas fa-arrow-right"></i>
-                </button>
-                <button class="btn btn-outline" id="first-page">
-                    <i class="fas fa-fast-backward"></i> প্রথম পৃষ্ঠা
-                </button>
-                <button class="btn btn-outline" id="last-page">
-                    শেষ পৃষ্ঠা <i class="fas fa-fast-forward"></i>
-                </button>
-            </div>
-            
-            <div class="zoom-controls">
-                <button class="btn" id="zoom-out">
-                    <i class="fas fa-search-minus"></i>
-                </button>
-                <span class="zoom-info" id="zoom-level">১০০%</span>
-                <button class="btn" id="zoom-in">
-                    <i class="fas fa-search-plus"></i>
-                </button>
-                <button class="btn btn-outline" id="fit-width">
-                    <i class="fas fa-arrows-alt-h"></i> প্রস্থ অনুযায়ী
-                </button>
-                <button class="btn btn-outline" id="actual-size">
-                    <i class="fas fa-expand-alt"></i> প্রকৃত আকার
-                </button>
-            </div>
+        <div class="viewer-options">
+            <button class="option-btn active" id="embed-option">
+                <i class="fas fa-file-pdf"></i> এম্বেডেড ভিউয়ার
+            </button>
+            <button class="option-btn" id="google-drive-option">
+                <i class="fab fa-google-drive"></i> গুগল ড্রাইভ ভিউয়ার
+            </button>
+            <button class="option-btn" id="direct-option">
+                <i class="fas fa-external-link-alt"></i> সরাসরি লিংক
+            </button>
         </div>
         
         <div class="viewer-container">
-            <div id="pdf-viewer">
-                <div class="loading" id="loading">
-                    <i class="fas fa-book-quran"></i>
-                    <p>কুরআন শরীফ লোড হচ্ছে...</p>
-                    <p>অনুগ্রহ করে অপেক্ষা করুন</p>
+            <!-- এম্বেডেড ভিউয়ার -->
+            <div id="embedded-viewer" class="viewer active">
+                <iframe 
+                    src="https://docs.google.com/gview?url=https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf&embedded=true" 
+                    class="embedded-viewer"
+                    title="ইমদাদিয়া হাফেজী কুরআন PDF">
+                </iframe>
+            </div>
+            
+            <!-- গুগল ড্রাইভ ভিউয়ার -->
+            <div id="google-drive-viewer" class="viewer">
+                <iframe 
+                    src="https://drive.google.com/file/d/1YOUR_FILE_ID/preview" 
+                    class="google-drive-viewer"
+                    title="গুগল ড্রাইভে কুরআন PDF">
+                </iframe>
+            </div>
+            
+            <!-- সরাসরি লিংক ভিউ -->
+            <div id="direct-view" class="viewer">
+                <div class="direct-view">
+                    <i class="fas fa-external-link-square-alt"></i>
+                    <h3>সরাসরি PDF লিংক</h3>
+                    <p>নিচের বাটনে ক্লিক করে সরাসরি কুরআনের PDF ফাইলটি ওপেন করুন। এটি আপনার ব্রাউজারে PDF ভিউয়ার ওপেন করবে।</p>
+                    
+                    <div>
+                        <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="action-btn">
+                            <i class="fas fa-external-link-alt"></i> PDF ওপেন করুন
+                        </a>
+                        <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="action-btn">
+                            <i class="fas fa-download"></i> ডাউনলোড করুন
+                        </a>
+                    </div>
+                    
+                    <div class="help-text" style="margin-top: 30px;">
+                        <p><strong>দ্রষ্টব্য:</strong> সরাসরি লিংকে ক্লিক করলে PDF ফাইলটি আপনার ব্রাউজারের PDF ভিউয়ারেই ওপেন হবে। অধিকাংশ আধুনিক ব্রাউজার (Chrome, Firefox, Edge) সরাসরি PDF দেখাতে সক্ষম।</p>
+                    </div>
                 </div>
-                
-                <div class="error" id="error">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <h3>PDF লোড করতে সমস্যা হয়েছে</h3>
-                    <p id="error-message"></p>
-                    <button class="btn" id="retry-btn" style="margin-top: 20px;">
-                        <i class="fas fa-redo"></i> আবার চেষ্টা করুন
-                    </button>
-                </div>
-                
-                <div id="pdf-canvas-container"></div>
             </div>
         </div>
         
-        <div class="info-panel">
-            <h2>কুরআন শরীফ সম্পর্কে তথ্য</h2>
-            <div class="info-grid">
-                <div class="info-item">
-                    <h3>অনুবাদ ও তাফসির</h3>
-                    <p>ইমদাদিয়া হাফেজী তাফসিরের মাধ্যমে কুরআনের আয়াতগুলোর বাংলা অনুবাদ ও বিস্তারিত ব্যাখ্যা প্রদান করা হয়েছে।</p>
+        <div class="tabs">
+            <button class="tab active" data-tab="download">ডাউনলোড অপশন</button>
+            <button class="tab" data-tab="info">কুরআন সম্পর্কে</button>
+            <button class="tab" data-tab="help">সাহায্য</button>
+        </div>
+        
+        <!-- ডাউনলোড ট্যাব -->
+        <div id="download-tab" class="tab-content active">
+            <div class="download-section">
+                <h2>কুরআন PDF ডাউনলোড করুন</h2>
+                <div class="download-options">
+                    <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="download-btn">
+                        <i class="fas fa-download"></i> সরাসরি ডাউনলোড
+                    </a>
+                    <a href="https://github.com/fahim618900-wq/mybrowser/blob/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="download-btn">
+                        <i class="fab fa-github"></i> GitHub এ দেখুন
+                    </a>
+                    <a href="https://drive.google.com/uc?export=download&id=1YOUR_FILE_ID" class="download-btn">
+                        <i class="fab fa-google-drive"></i> গুগল ড্রাইভ থেকে
+                    </a>
                 </div>
-                <div class="info-item">
-                    <h3>দস্তাবেজ বিবরণ</h3>
-                    <p>এই PDF এ কুরআনের ১১৪টি সূরার আরবী পাঠ, উচ্চারণ, বাংলা অনুবাদ ও ব্যাখ্যা রয়েছে। মোট ৬০০+ পৃষ্ঠা।</p>
+                <p style="text-align: center; margin-top: 15px; color: #666;">ফাইল সাইজ: ~15-20 MB (আনুমানিক)</p>
+            </div>
+        </div>
+        
+        <!-- তথ্য ট্যাব -->
+        <div id="info-tab" class="tab-content">
+            <div class="info-section">
+                <h2>কুরআন শরীফ সম্পর্কে তথ্য</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>ইমদাদিয়া হাফেজী তাফসির</h3>
+                        <p>এই তাফসিরে কুরআনের প্রতিটি আয়াতের বাংলা অনুবাদ ও সহজ ব্যাখ্যা দেওয়া হয়েছে যা সাধারণ মানুষের বুঝার উপযোগী।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>PDF বিবরণ</h3>
+                        <p>৬০০+ পৃষ্ঠার এই PDF এ কুরআনের ১১৪টি সূরার আরবী পাঠ, বাংলা উচ্চারণ, অনুবাদ ও বিস্তারিত তাফসির রয়েছে।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>পাঠ সুবিধা</h3>
+                        <p>আপনি অনলাইনে পড়তে পারেন বা ডাউনলোড করে অফলাইনে পড়তে পারেন। PDF সার্চ করার যোগ্য।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>যন্ত্রের সামঞ্জস্য</h3>
+                        <p>যেকোনো ডিভাইসে পড়ুন - কম্পিউটার, ট্যাবলেট, স্মার্টফোন। ইন্টারনেট ব্রাউজার বা PDF রিডার অ্যাপ ব্যবহার করুন।</p>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <h3>পাঠ সুবিধা</h3>
-                    <p>সরাসরি ব্রাউজারে পড়ুন, জুম ইন/আউট করুন, পৃষ্ঠা অনুসন্ধান করুন এবং সহজে নেভিগেট করুন।</p>
+            </div>
+        </div>
+        
+        <!-- সাহায্য ট্যাব -->
+        <div id="help-tab" class="tab-content">
+            <div class="info-section">
+                <h2>সাহায্য ও নির্দেশনা</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>PDF দেখতে সমস্যা?</h3>
+                        <p>যদি এম্বেডেড ভিউয়ার কাজ না করে, "সরাসরি লিংক" অপশন ব্যবহার করুন। অধিকাংশ ব্রাউজার PDF সরাসরি দেখাতে পারে।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>ডাউনলোড সমস্যা?</h3>
+                        <p>ডাউনলোড না হলে GitHub লিংকে ক্লিক করে সেখানে থেকে ডাউনলোড বাটনে ক্লিক করুন।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>মোবাইলে পড়বেন?</h3>
+                        <p>মোবাইলে পড়ার জন্য "সরাসরি লিংক" অপশন সবচেয়ে ভালো কাজ করে। অথবা ডাউনলোড করে নিন।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>অফলাইন পড়তে চান?</h3>
+                        <p>ডাউনলোড করে নিন এবং Adobe Acrobat Reader বা কোনও PDF রিডার অ্যাপ দিয়ে পড়ুন।</p>
+                    </div>
                 </div>
-                <div class="info-item">
-                    <h3>সুযোগ সুবিধা</h3>
-                    <p>যেকোনো ডিভাইসে অ্যাক্সেস করুন - কম্পিউটার, ট্যাবলেট ও স্মার্টফোন। ইন্টারনেট সংযোগ প্রয়োজন।</p>
+                
+                <div class="help-text" style="margin-top: 25px;">
+                    <h3><i class="fas fa-lightbulb"></i> গুরুত্বপূর্ণ পরামর্শ:</h3>
+                    <p>1. যদি PDF না দেখা যায়, তাহলে সরাসরি লিংক ব্যবহার করুন<br>
+                    2. ডাউনলোড করতে সমস্যা হলে GitHub লিংকে যান<br>
+                    3. সর্বোচ্চ সুবিধার জন্য ডাউনলোড করে নিন<br>
+                    4. Chrome বা Firefox ব্রাউজার ব্যবহার করলে সবচেয়ে ভালো কাজ করে</p>
                 </div>
             </div>
         </div>
         
         <div class="footer">
             <p>ইমদাদিয়া হাফেজী কুরআন - সরাসরি ব্রাউজার ভিউয়ার</p>
-            <p>এই PDF ভিউয়ারটি Mozilla এর pdf.js লাইব্রেরি ব্যবহার করে ব্রাউজারে সরাসরি PDF দেখায়</p>
-            <p>কুরআনের সমস্ত অধিকার সংশ্লিষ্ট মালিকের। শুধুমাত্র শিক্ষামূলক ও অধ্যয়নের উদ্দেশ্যে।</p>
+            <p>এই ওয়েবসাইট শুধুমাত্র PDF অ্যাক্সেস করতে সাহায্য করে। কুরআনের সমস্ত অধিকার সংশ্লিষ্ট মালিকের।</p>
+            <p>শিক্ষামূলক ও অধ্যয়নের উদ্দেশ্যে ব্যবহার করুন।</p>
         </div>
     </div>
 
     <script>
-        // PDF.js কনফিগারেশন
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        
-        // DOM Elements
-        const pdfViewer = document.getElementById('pdf-viewer');
-        const pdfCanvasContainer = document.getElementById('pdf-canvas-container');
-        const loadingElement = document.getElementById('loading');
-        const errorElement = document.getElementById('error');
-        const errorMessage = document.getElementById('error-message');
-        const retryBtn = document.getElementById('retry-btn');
-        
-        // নেভিগেশন এলিমেন্টস
-        const prevPageBtn = document.getElementById('prev-page');
-        const nextPageBtn = document.getElementById('next-page');
-        const firstPageBtn = document.getElementById('first-page');
-        const lastPageBtn = document.getElementById('last-page');
-        const pageNumInput = document.getElementById('page-num');
-        const pageCountElement = document.getElementById('page-count');
-        
-        // জুম এলিমেন্টস
-        const zoomInBtn = document.getElementById('zoom-in');
-        const zoomOutBtn = document.getElementById('zoom-out');
-        const zoomLevelElement = document.getElementById('zoom-level');
-        const fitWidthBtn = document.getElementById('fit-width');
-        const actualSizeBtn = document.getElementById('actual-size');
-        
-        // ভেরিয়েবলস
-        let pdfDoc = null;
-        let currentPage = 1;
-        let totalPages = 1;
-        let scale = 1.2;
-        let isRendering = false;
-        let pageRenderingQueue = [];
-        
-        // PDF লোড করার URL
-        const pdfURL = 'https://raw.githubusercontent.com/fahim618900-wq/mybrowser/main/Imdadia-Hafezi-Quran.pdf';
-        // বিকল্প URL (যদি raw লিংক কাজ না করে)
-        const pdfURLOptions = [
-            'https://raw.githubusercontent.com/fahim618900-wq/mybrowser/main/Imdadia-Hafezi-Quran.pdf',
-            'https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf'
-        ];
-        
-        // PDF লোড ফাংশন
-        async function loadPDF(urlIndex = 0) {
-            if (urlIndex >= pdfURLOptions.length) {
-                showError("PDF ফাইল লোড করতে পারেনি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করুন বা পরে আবার চেষ্টা করুন।");
-                return;
+        document.addEventListener('DOMContentLoaded', function() {
+            // ভিউয়ার অপশন সিলেক্টর
+            const embedOption = document.getElementById('embed-option');
+            const googleDriveOption = document.getElementById('google-drive-option');
+            const directOption = document.getElementById('direct-option');
+            
+            // ভিউয়ার কনটেইনার
+            const embedViewer = document.getElementById('embedded-viewer');
+            const googleDriveViewer = document.getElementById('google-drive-viewer');
+            const directView = document.getElementById('direct-view');
+            
+            // ট্যাব ফাংশনালিটি
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // ভিউয়ার পরিবর্তন ফাংশন
+            function changeViewer(activeOption, activeViewer) {
+                // সব অপশন থেকে active ক্লাস সরান
+                embedOption.classList.remove('active');
+                googleDriveOption.classList.remove('active');
+                directOption.classList.remove('active');
+                
+                // সব ভিউয়ার লুকান
+                embedViewer.classList.remove('active');
+                googleDriveViewer.classList.remove('active');
+                directView.classList.remove('active');
+                
+                // নির্বাচিত অপশন ও ভিউয়ার active করুন
+                activeOption.classList.add('active');
+                activeViewer.classList.add('active');
             }
             
-            const url = pdfURLOptions[urlIndex];
+            // ইভেন্ট লিসেনার যোগ করুন
+            embedOption.addEventListener('click', function() {
+                changeViewer(embedOption, embedViewer);
+            });
             
-            try {
-                showLoading();
-                
-                // PDF লোড করুন
-                const loadingTask = pdfjsLib.getDocument(url);
-                pdfDoc = await loadingTask.promise;
-                
-                totalPages = pdfDoc.numPages;
-                pageCountElement.textContent = `/ ${totalPages.toLocaleString('bn-BD')}`;
-                pageNumInput.max = totalPages;
-                
-                hideLoading();
-                hideError();
-                
-                // প্রথম পৃষ্ঠা রেন্ডার করুন
-                renderPage(currentPage);
-                
-            } catch (error) {
-                console.error("PDF লোডিং এরর:", error);
-                
-                // পরবর্তী URL চেষ্টা করুন
-                if (urlIndex < pdfURLOptions.length - 1) {
-                    loadPDF(urlIndex + 1);
-                } else {
-                    showError(`PDF লোড করতে সমস্যা হয়েছে: ${error.message}. অনুগ্রহ করে সরাসরি ডাউনলোড লিংক ব্যবহার করুন।`);
+            googleDriveOption.addEventListener('click', function() {
+                changeViewer(googleDriveOption, googleDriveViewer);
+            });
+            
+            directOption.addEventListener('click', function() {
+                changeViewer(directOption, directView);
+            });
+            
+            // ট্যাব ফাংশনালিটি
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // সব ট্যাব থেকে active ক্লাস সরান
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // নির্বাচিত ট্যাব active করুন
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // গুগল ড্রাইভ ভিউয়ার সতর্কতা
+            googleDriveOption.addEventListener('click', function() {
+                const driveViewer = document.querySelector('.google-drive-viewer');
+                if (driveViewer.src.includes('1YOUR_FILE_ID')) {
+                    alert('গুগল ড্রাইভ ভিউয়ার ব্যবহার করতে আপনাকে প্রথমে PDF টি আপনার গুগল ড্রাইভে আপলোড করতে হবে এবং FILE_ID রিপ্লেস করতে হবে।');
                 }
+            });
+            
+            // যদি এম্বেডেড ভিউয়ার কাজ না করে
+            setTimeout(function() {
+                const iframe = document.querySelector('.embedded-viewer');
+                if (iframe) {
+                    iframe.onload = function() {
+                        try {
+                            // যদি iframe এর কনটেন্ট লোড না হয়
+                            if (!iframe.contentDocument || iframe.contentDocument.body.innerHTML === '') {
+                                console.log('এম্বেডেড ভিউয়ার কাজ করছে না, সরাসরি লিংক সক্রিয় করা হচ্ছে...');
+                                changeViewer(directOption, directView);
+                            }
+                        } catch (e) {
+                            // CORS এরর হলে
+                            console.log('CORS এরর, সরাসরি লিংক সক্রিয় করা হচ্ছে...');
+                            changeViewer(directOption, directView);
+                        }
+                    };
+                }
+            }, 3000);
+            
+            // মোবাইল ডিভাইস ডিটেক্ট
+            function isMobileDevice() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            }
+            
+            // যদি মোবাইল ডিভাইস হয়, সরাসরি লিংক অপশন সাজেস্ট করুন
+            if (isMobileDevice()) {
+                console.log('মোবাইল ডিভাইস শনাক্ত হয়েছে, সরাসরি লিংক প্রস্তাবিত');
+                // একটি নোটিশ দেখানো যেতে পারে
+            }
+        });
+    </script>
+</body>
+</html>            .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .viewer-container {
+                height: 60vh;
             }
         }
         
-        // পৃষ্ঠা রেন্ডার ফাংশন
-        async function renderPage(pageNum) {
-            if (!pdfDoc || isRendering) {
-                pageRenderingQueue.push(pageNum);
-                return;
+        /* ট্যাব স্টাইল */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background-color: #f5f5f5;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-family: 'Noto Sans Bengali', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+        
+        .tab:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: #1a5e1a;
+            border-bottom: 3px solid #1a5e1a;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 0 10px 10px 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .help-text {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ইমদাদিয়া হাফেজী কুরআন</h1>
+        <p>সম্পূর্ণ কুরআন শরীফের বাংলা অনুবাদ ও তাফসির - ৬০০+ পৃষ্ঠা</p>
+    </div>
+    
+    <div class="container">
+        <div class="viewer-options">
+            <button class="option-btn active" id="embed-option">
+                <i class="fas fa-file-pdf"></i> এম্বেডেড ভিউয়ার
+            </button>
+            <button class="option-btn" id="google-drive-option">
+                <i class="fab fa-google-drive"></i> গুগল ড্রাইভ ভিউয়ার
+            </button>
+            <button class="option-btn" id="direct-option">
+ আমি                <i class="fas fa-external-link-alt"></i> সরাসরি লিংক
+            </button>
+        </div>
+        
+        <div class="viewer-container">
+            <!-- এম্বেডেড ভিউয়ার -->
+            <div id="embedded-viewer" class="viewer active">
+                <iframe 
+                    src="https://docs.google.com/gview?url=https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf&embedded=true" 
+                    class="embedded-viewer"
+                    title="ইমদাদিয়া হাফেজী কুরআন PDF">
+                </iframe>
+            </div>
+            
+            <!-- গুগল ড্রাইভ ভিউয়ার -->
+            <div id="google-drive-viewer" class="viewer">
+                <iframe 
+                    src="https://drive.google.com/file/d/1YOUR_FILE_ID/preview" 
+                    class="google-drive-viewer"
+                    title="গুগল ড্রাইভে কুরআন PDF">
+                </iframe>
+            </div>
+            
+            <!-- সরাসরি লিংক ভিউ -->
+            <div id="direct-view" class="viewer">
+                <div class="direct-view">
+                    <i class="fas fa-external-link-square-alt"></i>
+                    <h3>সরাসরি PDF লিংক</h3>
+                    <p>নিচের বাটনে ক্লিক করে সরাসরি কুরআনের PDF ফাইলটি ওপেন করুন। এটি আপনার ব্রাউজারে PDF ভিউয়ার ওপেন করবে।</p>
+                    
+                    <div>
+                        <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="action-btn">
+                            <i class="fas fa-external-link-alt"></i> PDF ওপেন করুন
+                        </a>
+                        <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="action-btn">
+                            <i class="fas fa-download"></i> ডাউনলোড করুন
+                        </a>
+                    </div>
+                    
+                    <div class="help-text" style="margin-top: 30px;">
+                        <p><strong>দ্রষ্টব্য:</strong> সরাসরি লিংকে ক্লিক করলে PDF ফাইলটি আপনার ব্রাউজারের PDF ভিউয়ারেই ওপেন হবে। অধিকাংশ আধুনিক ব্রাউজার (Chrome, Firefox, Edge) সরাসরি PDF দেখাতে সক্ষম।</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="download">ডাউনলোড অপশন</button>
+            <button class="tab" data-tab="info">কুরআন সম্পর্কে</button>
+            <button class="tab" data-tab="help">সাহায্য</button>
+        </div>
+        
+        <!-- ডাউনলোড ট্যাব -->
+        <div id="download-tab" class="tab-content active">
+            <div class="download-section">
+                <h2>কুরআন PDF ডাউনলোড করুন</h2>
+                <div class="download-options">
+                    <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="download-btn">
+                        <i class="fas fa-download"></i> সরাসরি ডাউনলোড
+                    </a>
+                    <a href="https://github.com/fahim618900-wq/mybrowser/blob/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="download-btn">
+                        <i class="fab fa-github"></i> GitHub এ দেখুন
+                    </a>
+                    <a href="https://drive.google.com/uc?export=download&id=1YOUR_FILE_ID" class="download-btn">
+                        <i class="fab fa-google-drive"></i> গুগল ড্রাইভ থেকে
+                    </a>
+                </div>
+                <p style="text-align: center; margin-top: 15px; color: #666;">ফাইল সাইজ: ~15-20 MB (আনুমানিক)</p>
+            </div>
+        </div>
+        
+        <!-- তথ্য ট্যাব -->
+        <div id="info-tab" class="tab-content">
+            <div class="info-section">
+                <h2>কুরআন শরীফ সম্পর্কে তথ্য</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>ইমদাদিয়া হাফেজী তাফসির</h3>
+                        <p>এই তাফসিরে কুরআনের প্রতিটি আয়াতের বাংলা অনুবাদ ও সহজ ব্যাখ্যা দেওয়া হয়েছে যা সাধারণ মানুষের বুঝার উপযোগী।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>PDF বিবরণ</h3>
+                        <p>৬০০+ পৃষ্ঠার এই PDF এ কুরআনের ১১৪টি সূরার আরবী পাঠ, বাংলা উচ্চারণ, অনুবাদ ও বিস্তারিত তাফসির রয়েছে।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>পাঠ সুবিধা</h3>
+                        <p>আপনি অনলাইনে পড়তে পারেন বা ডাউনলোড করে অফলাইনে পড়তে পারেন। PDF সার্চ করার যোগ্য।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>যন্ত্রের সামঞ্জস্য</h3>
+                        <p>যেকোনো ডিভাইসে পড়ুন - কম্পিউটার, ট্যাবলেট, স্মার্টফোন। ইন্টারনেট ব্রাউজার বা PDF রিডার অ্যাপ ব্যবহার করুন।</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- সাহায্য ট্যাব -->
+        <div id="help-tab" class="tab-content">
+            <div class="info-section">
+                <h2>সাহায্য ও নির্দেশনা</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h3>PDF দেখতে সমস্যা?</h3>
+                        <p>যদি এম্বেডেড ভিউয়ার কাজ না করে, "সরাসরি লিংক" অপশন ব্যবহার করুন। অধিকাংশ ব্রাউজার PDF সরাসরি দেখাতে পারে।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>ডাউনলোড সমস্যা?</h3>
+                        <p>ডাউনলোড না হলে GitHub লিংকে ক্লিক করে সেখানে থেকে ডাউনলোড বাটনে ক্লিক করুন।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>মোবাইলে পড়বেন?</h3>
+                        <p>মোবাইলে পড়ার জন্য "সরাসরি লিংক" অপশন সবচেয়ে ভালো কাজ করে। অথবা ডাউনলোড করে নিন।</p>
+                    </div>
+                    <div class="info-item">
+                        <h3>অফলাইন পড়তে চান?</h3>
+                        <p>ডাউনলোড করে নিন এবং Adobe Acrobat Reader বা কোনও PDF রিডার অ্যাপ দিয়ে পড়ুন।</p>
+                    </div>
+                </div>
+                
+                <div class="help-text" style="margin-top: 25px;">
+                    <h3><i class="fas fa-lightbulb"></i> গুরুত্বপূর্ণ পরামর্শ:</h3>
+                    <p>1. যদি PDF না দেখা যায়, তাহলে সরাসরি লিংক ব্যবহার করুন<br>
+                    2. ডাউনলোড করতে সমস্যা হলে GitHub লিংকে যান<br>
+                    3. সর্বোচ্চ সুবিধার জন্য ডাউনলোড করে নিন<br>
+                    4. Chrome বা Firefox ব্রাউজার ব্যবহার করলে সবচেয়ে ভালো কাজ করে</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>ইমদাদিয়া হাফেজী কুরআন - সরাসরি ব্রাউজার ভিউয়ার</p>
+            <p>এই ওয়েবসাইট শুধুমাত্র PDF অ্যাক্সেস করতে সাহায্য করে। কুরআনের সমস্ত অধিকার সংশ্লিষ্ট মালিকের।</p>
+            <p>শিক্ষামূলক ও অধ্যয়নের উদ্দেশ্যে ব্যবহার করুন।</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ভিউয়ার অপশন সিলেক্টর
+            const embedOption = document.getElementById('embed-option');
+            const googleDriveOption = document.getElementById('google-drive-option');
+            const directOption = document.getElementById('direct-option');
+            
+            // ভিউয়ার কনটেইনার
+            const embedViewer = document.getElementById('embedded-viewer');
+            const googleDriveViewer = document.getElementById('google-drive-viewer');
+            const directView = document.getElementById('direct-view');
+            
+            // ট্যাব ফাংশনালিটি
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // ভিউয়ার পরিবর্তন ফাংশন
+            function changeViewer(activeOption, activeViewer) {
+                // সব অপশন থেকে active ক্লাস সরান
+                embedOption.classList.remove('active');
+                googleDriveOption.classList.remove('active');
+                directOption.classList.remove('active');
+                
+                // সব ভিউয়ার লুকান
+                embedViewer.classList.remove('active');
+                googleDriveViewer.classList.remove('active');
+                directView.classList.remove('active');
+                
+                // নির্বাচিত অপশন ও ভিউয়ার active করুন
+                activeOption.classList.add('active');
+                activeViewer.classList.add('active');
             }
             
-            isRendering = true;
+            // ইভেন্ট লিসেনার যোগ করুন
+            embedOption.addEventListener('click', function() {
+                changeViewer(embedOption, embedViewer);
+            });
             
-            try {
-                // বর্তমান পৃষ্ঠা পান
-                const page = await pdfDoc.getPage(pageNum);
-                
-                // ভিউপোর্ট তৈরি করুন
-                const viewport = page.getViewport({ scale: scale });
-                
-                // ক্যানভাস তৈরি করুন
-                let canvas = document.getElementById(`pdf-page-${pageNum}`);
-                if (!canvas) {
-                    canvas = document.createElement('canvas');
-                    canvas.id = `pdf-page-${pageNum}`;
-                    canvas.className = 'page';
+            googleDriveOption.addEventListener('click', function() {
+                changeViewer(googleDriveOption, googleDriveViewer);
+            });
+            
+            directOption.addEventListener('click', function() {
+                changeViewer(directOption, directView);
+            });
+            
+            // ট্যাব ফাংশনালিটি
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
                     
-                    const canvasContainer = document.createElement('div');
-                    canvasContainer.className = 'canvas-container';
+                    // সব ট্যাব থেকে active ক্লাস সরান
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // নির্বাচিত ট্যাব active করুন
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // গুগল ড্রাইভ ভিউয়ার সতর্কতা
+            googleDriveOption.addEventListener('click', function() {
+                const driveViewer = document.querySelector('.google-drive-viewer');
+                if (driveViewer.src.includes('1YOUR_FILE_ID')) {
+                    alert('গুগল ড্রাইভ ভিউয়ার ব্যবহার করতে আপনাকে প্রথমে PDF টি আপনার গুগল ড্রাইভে আপলোড করতে হবে এবং FILE_ID রিপ্লেস করতে হবে।');
+                }
+            });
+            
+            // যদি এম্বেডেড ভিউয়ার কাজ না করে
+            setTimeout(function() {
+                const iframe = document.querySelector('.embedded-viewer');
+                if (iframe) {
+                    iframe.onload = function() {
+                        try {
+                            // যদি iframe এর কনটেন্ট লোড না হয়
+                            if (!iframe.contentDocument || iframe.contentDocument.body.innerHTML === '') {
+                                console.log('এম্বেডেড ভিউয়ার কাজ করছে না, সরাসরি লিংক সক্রিয় করা হচ্ছে...');
+                                changeViewer(directOption, directView);
+                            }
+                        } catch (e) {
+                            // CORS এরর হলে
+                            console.log('CORS এরর, সরাসরি লিংক সক্রিয় করা হচ্ছে...');
+                            changeViewer(directOption, directView);
+                        }
+                    };
+                }
+            }, 3000);
+            
+            // মোবাইল ডিভাইস ডিটেক্ট
+            function isMobileDevice() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            }
+            
+            // যদি মোবাইল ডিভাইস হয়, সরাসরি লিংক অপশন সাজেস্ট করুন
+            if (isMobileDevice()) {
+                console.log('মোবাইল ডিভাইস শনাক্ত হয়েছে, সরাসরি লিংক প্রস্তাবিত');
+                // একটি নোটিশ দেখানো যেতে পারে
+            }
+        });
+    </script>
+</body>
+</html>

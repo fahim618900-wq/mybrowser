@@ -1,273 +1,150 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>প্রফেশনাল ওয়েব অ্যাপ - লগইন/সাইনআপ</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quran PDF Download & Viewer</title>
+<style>
+  body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px; }
+  #downloadBtn { padding: 15px 30px; font-size: 24px; cursor: pointer; margin-bottom: 20px; }
+  #progressContainer { width: 80%; background: #eee; height: 25px; border-radius: 5px; display: none; margin-bottom: 20px; }
+  #progressBar { width: 0%; height: 100%; background: green; border-radius: 5px; text-align: center; color: white; line-height: 25px; }
+  #pdf-controls { margin-bottom: 10px; }
+  #pdf-controls input { width: 60px; text-align: center; }
+  canvas { border: 1px solid #000; margin-bottom: 20px; max-width: 100%; height: auto; }
+</style>
 </head>
 <body>
-    <!-- নেভিগেশন বার -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="#" class="logo">ProWeb<span>.</span></a>
-            <ul class="nav-links">
-                <li><a href="#home">হোম</a></li>
-                <li><a href="#features">ফিচার</a></li>
-                <li><a href="#about">আমাদের সম্পর্কে</a></li>
-                <li><a href="#contact">যোগাযোগ</a></li>
-                <li><button class="btn-login" id="showLogin">লগইন</button></li>
-                <li><button class="btn-signup" id="showSignup">সাইন আপ</button></li>
-            </ul>
-            <button class="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-        </div>
-    </nav>
 
-    <!-- হিরো সেকশন -->
-    <section class="hero" id="home">
-        <div class="container">
-            <div class="hero-content">
-                <h1>আপনার প্রফেশনাল ওয়েব অভিজ্ঞতা শুরু হোক</h1>
-                <p>সুরক্ষিত, দ্রুত এবং ব্যবহারবান্ধব প্ল্যাটফর্ম যেখানে আপনি আপনার সবকিছু পরিচালনা করতে পারবেন</p>
-                <div class="hero-buttons">
-                    <button class="btn-primary" id="heroSignup">বিনামূল্যে শুরু করুন</button>
-                    <button class="btn-secondary">ভিডিও ট্যুর দেখুন</button>
-                </div>
-            </div>
-            <div class="hero-image">
-                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="ড্যাশবোর্ড">
-            </div>
-        </div>
-    </section>
+<button id="downloadBtn">Download Quran PDF</button>
+<div id="progressContainer">
+  <div id="progressBar">0%</div>
+</div>
 
-    <!-- লগইন মডাল -->
-    <div class="modal" id="loginModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>অ্যাকাউন্টে লগইন করুন</h2>
-                <button class="close-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="social-login">
-                    <button class="social-btn google">
-                        <i class="fab fa-google"></i> Google দিয়ে লগইন
-                    </button>
-                    <button class="social-btn facebook">
-                        <i class="fab fa-facebook-f"></i> Facebook দিয়ে লগইন
-                    </button>
-                </div>
-                
-                <div class="divider">
-                    <span>অথবা</span>
-                </div>
-                
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="loginEmail">ইমেইল অ্যাড্রেস</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-envelope"></i>
-                            <input type="email" id="loginEmail" placeholder="আপনার ইমেইল দিন" required>
-                        </div>
-                        <small class="error-message" id="emailError"></small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="loginPassword">পাসওয়ার্ড</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড দিন" required>
-                            <button type="button" class="show-password" id="showLoginPassword">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                        <small class="error-message" id="passwordError"></small>
-                    </div>
-                    
-                    <div class="form-options">
-                        <label class="checkbox">
-                            <input type="checkbox" id="rememberMe">
-                            <span>আমাকে মনে রাখুন</span>
-                        </label>
-                        <a href="#" class="forgot-password">পাসওয়ার্ড ভুলে গেছেন?</a>
-                    </div>
-                    
-                    <button type="submit" class="btn-submit">লগইন করুন</button>
-                </form>
-                
-                <div class="switch-form">
-                    <p>অ্যাকাউন্ট নেই? <a href="#" id="switchToSignup">সাইন আপ করুন</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
+<div id="pdf-controls" style="display:none;">
+  <button id="prev">Prev</button>
+  <input type="number" id="page_num" value="1" min="1">
+  <span>/ 614</span>
+  <button id="next">Next</button>
+</div>
 
-    <!-- সাইনআপ মডাল -->
-    <div class="modal" id="signupModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
-                <button class="close-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="signupForm">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="firstName">প্রথম নাম</label>
-                            <div class="input-with-icon">
-                                <i class="fas fa-user"></i>
-                                <input type="text" id="firstName" placeholder="প্রথম নাম" required>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label for="lastName">শেষ নাম</label>
-                            <div class="input-with-icon">
-                                <i class="fas fa-user"></i>
-                                <input type="text" id="lastName" placeholder="শেষ নাম" required>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="signupEmail">ইমেইল অ্যাড্রেস</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-envelope"></i>
-                            <input type="email" id="signupEmail" placeholder="আপনার ইমেইল দিন" required>
-                        </div>
-                        <small class="error-message" id="signupEmailError"></small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="signupPassword">পাসওয়ার্ড</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" id="signupPassword" placeholder="পাসওয়ার্ড তৈরি করুন" required>
-                            <button type="button" class="show-password" id="showSignupPassword">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                        <div class="password-strength">
-                            <div class="strength-bar" id="strengthBar"></div>
-                            <span id="strengthText">পাসওয়ার্ড শক্তি</span>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="confirmPassword">পাসওয়ার্ড নিশ্চিত করুন</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-lock"></i>
-                            <input type="password" id="confirmPassword" placeholder="পাসওয়ার্ড আবার দিন" required>
-                        </div>
-                        <small class="error-message" id="confirmPasswordError"></small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="phone">ফোন নম্বর (ঐচ্ছিক)</label>
-                        <div class="input-with-icon">
-                            <i class="fas fa-phone"></i>
-                            <input type="tel" id="phone" placeholder="01XXXXXXXXX">
-                        </div>
-                    </div>
-                    
-                    <div class="form-options">
-                        <label class="checkbox">
-                            <input type="checkbox" id="terms" required>
-                            <span>আমি <a href="#">সেবার শর্তাবলী</a> এবং <a href="#">গোপনীয়তা নীতি</a> মেনে চলতে সম্মত</span>
-                        </label>
-                    </div>
-                    
-                    <button type="submit" class="btn-submit">অ্যাকাউন্ট তৈরি করুন</button>
-                </form>
-                
-                <div class="switch-form">
-                    <p>ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="#" id="switchToLogin">লগইন করুন</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
+<canvas id="pdf-render" style="display:none;"></canvas>
 
-    <!-- ড্যাশবোর্ড (লগইনের পর দেখা যাবে) -->
-    <div class="dashboard" id="dashboard">
-        <div class="dashboard-header">
-            <div class="container">
-                <h1><i class="fas fa-tachometer-alt"></i> ড্যাশবোর্ড</h1>
-                <div class="user-info">
-                    <span id="dashboardUserName"></span>
-                    <button id="logoutBtn" class="btn-logout">লগআউট</button>
-                </div>
-            </div>
-        </div>
-        
-        <div class="dashboard-content container">
-            <div class="sidebar">
-                <ul class="sidebar-menu">
-                    <li class="active"><a href="#"><i class="fas fa-home"></i> ড্যাশবোর্ড</a></li>
-                    <li><a href="#"><i class="fas fa-user"></i> প্রোফাইল</a></li>
-                    <li><a href="#"><i class="fas fa-chart-bar"></i> অ্যানালিটিক্স</a></li>
-                    <li><a href="#"><i class="fas fa-cog"></i> সেটিংস</a></li>
-                    <li><a href="#"><i class="fas fa-question-circle"></i> সহায়তা</a></li>
-                </ul>
-            </div>
-            
-            <div class="main-content">
-                <div class="welcome-message">
-                    <h2 id="welcomeMessage">স্বাগতম!</h2>
-                    <p>আপনার ড্যাশবোর্ড থেকে সবকিছু পরিচালনা করুন</p>
-                </div>
-                
-                <div class="stats-cards">
-                    <div class="card">
-                        <div class="card-icon blue">
-                            <i class="fas fa-eye"></i>
-                        </div>
-                        <h3>১০,২৩৪</h3>
-                        <p>পৃষ্ঠা দেখা</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon green">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <h3>৫৬৭</h3>
-                        <p>ব্যবহারকারী</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon orange">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
-                        <h3>১,২৩৪</h3>
-                        <p>অর্ডার</p>
-                    </div>
-                    <div class="card">
-                        <div class="card-icon red">
-                            <i class="fas fa-dollar-sign"></i>
-                        </div>
-                        <h3>$১২,৫৬৭</h3>
-                        <p>আয়</p>
-                    </div>
-                </div>
-                
-                <div class="recent-activity">
-                    <h3>সাম্প্রতিক কার্যক্রম</h3>
-                    <ul>
-                        <li><i class="fas fa-check-circle"></i> আপনি লগইন করেছেন</li>
-                        <li><i class="fas fa-file-upload"></i> একটি নতুন ফাইল আপলোড করা হয়েছে</li>
-                        <li><i class="fas fa-user-plus"></i> ৫ জন নতুন ব্যবহারকারী যুক্ত হয়েছে</li>
-                        <li><i class="fas fa-chart-line"></i> রিপোর্ট তৈরি করা হয়েছে</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
+<!-- PDF.js লাইব্রেরি -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.10.188/pdf.min.js"></script>
 
-    <!-- নোটিফিকেশন -->
-    <div class="notification" id="notification">
-        <div class="notification-content">
-            <span id="notificationMessage"></span>
-        </div>
-    </div>
+<script>
+const downloadKey = 'download_done';
+// লোকাল PDF ফাইল (index.html এর সাথে একই ফোল্ডারে রাখো)
+const downloadUrl = 'Quran.pdf';
 
-    <script src="script.js"></script>
+const downloadBtn = document.getElementById('downloadBtn');
+const progressContainer = document.getElementById('progressContainer');
+const progressBar = document.getElementById('progressBar');
+const pdfControls = document.getElementById('pdf-controls');
+const canvas = document.getElementById('pdf-render');
+const ctx = canvas.getContext('2d');
+const pageInput = document.getElementById('page_num');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+
+let pdfDoc = null;
+let pageNum = 1;
+
+// যদি আগে ডাউনলোড হয়ে থাকে
+window.onload = function() {
+  if(localStorage.getItem(downloadKey)) {
+    downloadBtn.style.display = 'none';
+    loadPDF();
+  }
+};
+
+downloadBtn.addEventListener('click', function() {
+  downloadBtn.disabled = true;
+  progressContainer.style.display = 'block';
+
+  let progress = 0;
+  const duration = 15000; // 15 seconds
+  const intervalTime = 100;
+  const increment = intervalTime / duration * 100;
+
+  const interval = setInterval(() => {
+    progress += increment;
+    if(progress >= 100) progress = 100;
+    progressBar.style.width = progress + '%';
+    progressBar.innerText = Math.floor(progress) + '%';
+
+    if(progress >= 100){
+      clearInterval(interval);
+      // PDF নতুন ট্যাবে ওপেন
+      window.open(downloadUrl, '_blank');
+      // LocalStorage এ চিহ্ন রাখবে
+      localStorage.setItem(downloadKey, 'true');
+      downloadBtn.style.display = 'none';
+      loadPDF();
+    }
+  }, intervalTime);
+});
+
+// PDF লোড এবং viewer
+function loadPDF() {
+  pdfControls.style.display = 'block';
+  canvas.style.display = 'block';
+  
+  pdfjsLib.getDocument(downloadUrl).promise.then(pdf => {
+      pdfDoc = pdf;
+      pageInput.max = pdfDoc.numPages;
+      renderPage(pageNum);
+  });
+}
+
+// স্পষ্ট এবং responsive render
+function renderPage(num) {
+  pdfDoc.getPage(num).then(page => {
+      // container width অনুযায়ী scale
+      const containerWidth = window.innerWidth * 0.8;
+      const viewport = page.getViewport({ scale: 1 });
+      const scale = containerWidth / viewport.width;
+      const scaledViewport = page.getViewport({ scale: scale });
+
+      canvas.height = scaledViewport.height;
+      canvas.width = scaledViewport.width;
+
+      const renderCtx = { canvasContext: ctx, viewport: scaledViewport };
+      page.render(renderCtx);
+  });
+}
+
+// Next / Prev
+nextBtn.addEventListener('click', () => {
+  if(pageNum < pdfDoc.numPages) {
+      pageNum++;
+      pageInput.value = pageNum;
+      renderPage(pageNum);
+  }
+});
+prevBtn.addEventListener('click', () => {
+  if(pageNum > 1) {
+      pageNum--;
+      pageInput.value = pageNum;
+      renderPage(pageNum);
+  }
+});
+
+// Input page
+pageInput.addEventListener('change', (e) => {
+  let num = parseInt(e.target.value);
+  if(num >= 1 && num <= pdfDoc.numPages) {
+      pageNum = num;
+      renderPage(pageNum);
+  }
+});
+
+// Window resize এ canvas update (responsive)
+window.addEventListener('resize', () => {
+  if(pdfDoc) renderPage(pageNum);
+});
+</script>
+
 </body>
 </html>

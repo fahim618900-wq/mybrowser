@@ -1,149 +1,379 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quran PDF Viewer</title>
-<style>
-  body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px; }
-  #downloadBtn { padding: 15px 30px; font-size: 24px; cursor: pointer; margin-bottom: 20px; }
-  #progressContainer { width: 80%; background: #eee; height: 25px; border-radius: 5px; display: none; margin-bottom: 20px; }
-  #progressBar { width: 0%; height: 100%; background: green; border-radius: 5px; text-align: center; color: white; line-height: 25px; }
-  #pdf-controls { margin-bottom: 10px; }
-  #pdf-controls input { width: 60px; text-align: center; }
-  canvas { border: 1px solid #000; margin-bottom: 20px; max-width: 100%; height: auto; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imdadia Hafezi Quran - PDF Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1a5e1a, #2d8c2d);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 5px solid #d4af37;
+        }
+        
+        header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+        
+        .viewer-container {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .viewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .viewer-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: #1a5e1a;
+        }
+        
+        .view-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .view-btn {
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .view-btn:hover {
+            background-color: #d0d7e0;
+        }
+        
+        .view-btn.active {
+            background-color: #2d8c2d;
+            color: white;
+        }
+        
+        .pdf-viewer {
+            width: 100%;
+            height: 600px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pdf-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .download-section {
+            background-color: #f0f7f0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .download-section h2 {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: #1a5e1a;
+            margin-bottom: 15px;
+        }
+        
+        .download-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            padding: 12px 25px;
+            background-color: #2d8c2d;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            background-color: #1a5e1a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-section {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-section h2 {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: #1a5e1a;
+            margin-bottom: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-card {
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #2d8c2d;
+        }
+        
+        .info-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #1a5e1a;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 992px) {
+            .pdf-viewer {
+                height: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .pdf-viewer {
+                height: 400px;
+            }
+            
+            .viewer-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            body {
+                padding: 10px;
+            }
+            
+            .pdf-viewer {
+                height: 350px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            header, .main-content {
+                padding: 20px;
+            }
+        }
+        
+        .loading {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        .pdf-placeholder {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .pdf-placeholder i {
+            font-size: 4rem;
+            color: #2d8c2d;
+            margin-bottom: 20px;
+        }
+        
+        .pdf-placeholder h3 {
+            margin-bottom: 10px;
+            color: #1a5e1a;
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <header>
+            <h1>Imdadia Hafezi Quran</h1>
+            <p>Complete Quran with translation and commentary - 600+ page PDF document</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="viewer-container">
+                <div class="viewer-header">
+                    <h2 class="viewer-title">Quran PDF Viewer</h2>
+                    <div class="view-options">
+                        <button class="view-btn active" id="embedView">
+                            <i class="fas fa-file-pdf"></i> Embedded Viewer
+                        </button>
+                        <button class="view-btn" id="directView">
+                            <i class="fas fa-external-link-alt"></i> Direct View
+                        </button>
+                        <button class="view-btn" id="downloadView">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="pdf-viewer">
+                    <!-- Embedded PDF Viewer -->
+                    <div id="embeddedViewer" class="viewer-content active-viewer">
+                        <iframe src="https://docs.google.com/viewer?url=https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf&embedded=true" class="pdf-frame" title="Imdadia Hafezi Quran PDF"></iframe>
+                    </div>
+                    
+                    <!-- Direct Link Viewer -->
+                    <div id="directViewer" class="viewer-content">
+                        <div class="pdf-placeholder">
+                            <i class="fas fa-external-link-square-alt"></i>
+                            <h3>Direct PDF Link</h3>
+                            <p>Click the button below to open the Quran PDF directly in your browser</p>
+                            <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="download-btn" style="margin-top: 20px;">
+                                <i class="fas fa-external-link-alt"></i> Open PDF in New Tab
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Download Viewer -->
+                    <div id="downloadViewer" class="viewer-content">
+                        <div class="pdf-placeholder">
+                            <i class="fas fa-file-download"></i>
+                            <h3>Download Quran PDF</h3>
+                            <p>Download the complete Imdadia Hafezi Quran PDF to your device for offline reading</p>
+                            <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="download-btn" style="margin-top: 20px;">
+                                <i class="fas fa-download"></i> Download PDF (600+ pages)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="download-section">
+                <h2>Download Options</h2>
+                <div class="download-options">
+                    <a href="https://github.com/fahim618900-wq/mybrowser/raw/main/Imdadia-Hafezi-Quran.pdf" download class="download-btn">
+                        <i class="fas fa-download"></i> Direct Download
+                    </a>
+                    <a href="https://github.com/fahim618900-wq/mybrowser/blob/main/Imdadia-Hafezi-Quran.pdf" target="_blank" class="download-btn">
+                        <i class="fab fa-github"></i> View on GitHub
+                    </a>
+                    <a href="https://drive.google.com/file/d/1YOUR_FILE_ID/view?usp=sharing" target="_blank" class="download-btn">
+                        <i class="fab fa-google-drive"></i> Google Drive Mirror
+                    </a>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>About This Quran</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Translation & Commentary</h3>
+                        <p>This PDF contains the complete Quran with Imdadia Hafezi translation and detailed commentary (tafsir) to help understand the meanings and context of the verses.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Document Details</h3>
+                        <p>The PDF is over 600 pages long, containing all 114 Surahs (chapters) of the Quran with Arabic text, transliteration, translation, and explanatory notes.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Reading Features</h3>
+                        <p>Use the embedded viewer to read online, or download for offline access. The PDF is searchable and contains bookmarks for easy navigation between Surahs.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Compatibility</h3>
+                        <p>The PDF can be opened on any device - computers, tablets, and smartphones using PDF reader applications like Adobe Acrobat, Preview, or built-in browsers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Imdadia Hafezi Quran - PDF Reader Interface</p>
+            <p>This interface provides access to the Quran PDF hosted on GitHub. All rights to the content belong to their respective owners.</p>
+            <p>Created with ❤️ for easy access to Islamic resources</p>
+        </footer>
+    </div>
 
-<button id="downloadBtn">Download Quran PDF</button>
-<div id="progressContainer">
-  <div id="progressBar">0%</div>
-</div>
-
-<div id="pdf-controls" style="display:none;">
-  <button id="prev">Prev</button>
-  <input type="number" id="page_num" value="1" min="1">
-  <span>/ 614</span>
-  <button id="next">Next</button>
-</div>
-
-<canvas id="pdf-render" style="display:none;"></canvas>
-
-<!-- PDF.js -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.10.188/pdf.min.js"></script>
-
-<script>
-const downloadKey = 'download_done';
-// GitHub raw link ব্যবহার করা হয়েছে
-const downloadUrl = 'https://raw.githubusercontent.com/fahim618900-wq/mybrowser/main/Imdadia-Hafezi-Quran.pdf';
-
-const downloadBtn = document.getElementById('downloadBtn');
-const progressContainer = document.getElementById('progressContainer');
-const progressBar = document.getElementById('progressBar');
-const pdfControls = document.getElementById('pdf-controls');
-const canvas = document.getElementById('pdf-render');
-const ctx = canvas.getContext('2d');
-const pageInput = document.getElementById('page_num');
-const prevBtn = document.getElementById('prev');
-const nextBtn = document.getElementById('next');
-
-let pdfDoc = null;
-let pageNum = 1;
-
-// যদি আগে ডাউনলোড হয়ে থাকে
-window.onload = function() {
-  if(localStorage.getItem(downloadKey)) {
-    downloadBtn.style.display = 'none';
-    loadPDF();
-  }
-};
-
-downloadBtn.addEventListener('click', function() {
-  downloadBtn.disabled = true;
-  progressContainer.style.display = 'block';
-
-  let progress = 0;
-  const duration = 15000;
-  const intervalTime = 100;
-  const increment = intervalTime / duration * 100;
-
-  const interval = setInterval(() => {
-    progress += increment;
-    if(progress >= 100) progress = 100;
-    progressBar.style.width = progress + '%';
-    progressBar.innerText = Math.floor(progress) + '%';
-
-    if(progress >= 100){
-      clearInterval(interval);
-      localStorage.setItem(downloadKey, 'true');
-      downloadBtn.style.display = 'none';
-      loadPDF();
-    }
-  }, intervalTime);
-});
-
-// PDF load এবং viewer
-function loadPDF() {
-  pdfControls.style.display = 'block';
-  canvas.style.display = 'block';
-  
-  pdfjsLib.getDocument(downloadUrl).promise.then(pdf => {
-      pdfDoc = pdf;
-      pageInput.max = pdfDoc.numPages;
-      renderPage(pageNum);
-  }).catch(err => {
-      alert("PDF load হয়নি। Check করুন URL বা CORS।");
-      console.error(err);
-  });
-}
-
-// স্পষ্ট এবং responsive render
-function renderPage(num) {
-  pdfDoc.getPage(num).then(page => {
-      const containerWidth = window.innerWidth * 0.8;
-      const viewport = page.getViewport({ scale: 1 });
-      const scale = containerWidth / viewport.width;
-      const scaledViewport = page.getViewport({ scale: scale });
-
-      canvas.height = scaledViewport.height;
-      canvas.width = scaledViewport.width;
-
-      const renderCtx = { canvasContext: ctx, viewport: scaledViewport };
-      page.render(renderCtx);
-  });
-}
-
-// Next / Prev
-nextBtn.addEventListener('click', () => {
-  if(pageNum < pdfDoc.numPages) {
-      pageNum++;
-      pageInput.value = pageNum;
-      renderPage(pageNum);
-  }
-});
-prevBtn.addEventListener('click', () => {
-  if(pageNum > 1) {
-      pageNum--;
-      pageInput.value = pageNum;
-      renderPage(pageNum);
-  }
-});
-
-// Input page
-pageInput.addEventListener('change', (e) => {
-  let num = parseInt(e.target.value);
-  if(num >= 1 && num <= pdfDoc.numPages) {
-      pageNum = num;
-      renderPage(pageNum);
-  }
-});
-
-// Window resize এ canvas update
-window.addEventListener('resize', () => {
-  if(pdfDoc) renderPage(pageNum);
-});
-</script>
-
-</body>
-</html>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all view buttons
+            const embedViewBtn = document
